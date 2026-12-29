@@ -31,6 +31,7 @@
     .install-bar button { width:auto; margin:0; padding:8px 12px; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
+    .status-msg { font-size:13px; color:#475569; margin-top:8px; min-height:18px; }
   </style>
 </head>
 <body>
@@ -42,17 +43,15 @@
         <small id="headerUserMeta" style="opacity:.9;">Not signed in</small>
       </div>
     </div>
-    <button id="logoutBtn" type="button" class="danger hidden" style="width:auto;margin:0;padding:6px 10px;" onclick="logout()">Logout</button>
+    <button id="logoutBtn" type="button" class="danger hidden" style="width:auto;margin:0;padding:6px 10px;" onclick="logout(this)">Logout</button>
   </header>
 
   <div class="wrap">
-    <!-- PWA Install Prompt Banner -->
     <div id="installBanner" class="install-bar hidden">
       <span>Install <b>AL-HAQQ INVENTORY APP</b> on your device</span>
-      <button type="button" onclick="installPWA()">Install App</button>
+      <button type="button" onclick="installPWA(this)">Install App</button>
     </div>
 
-    <!-- AUTH / REGISTRATION SCREEN -->
     <div id="authScreen" class="card">
       <h2 style="margin-top:0;">Register or Sign In</h2>
       <div class="row">
@@ -65,18 +64,19 @@
         <input id="regOwner" placeholder="Your Full Name / User Name (required)" />
         <input id="regPhone" placeholder="Phone Number (required)" />
         <input id="regPin" type="password" placeholder="Set 4-digit PIN (default 1234)" />
-        <button type="button" onclick="registerBusiness(event)">Register & Start</button>
+        <button type="button" onclick="registerBusiness(this)">Register & Start</button>
       </div>
 
       <div id="loginForm" class="hidden">
         <input id="loginTenantId" placeholder="Workspace / Tenant ID (e.g. TNT-...)" />
         <input id="loginPhone" placeholder="Staff Phone Number" />
         <input id="loginPin" type="password" placeholder="PIN" />
-        <button type="button" onclick="loginStaff(event)">Sign In</button>
+        <button type="button" onclick="loginStaff(this)">Sign In</button>
       </div>
+
+      <div id="authStatus" class="status-msg"></div>
     </div>
 
-    <!-- MAIN APP -->
     <div id="appScreen" class="hidden">
       <div class="nav">
         <button id="tab-pos" type="button" class="active" onclick="showTab('pos')">🛒 POS</button>
@@ -86,7 +86,6 @@
         <button id="tab-users" type="button" class="admin-only" onclick="showTab('users')">🔐 Users</button>
       </div>
 
-      <!-- POS TAB (Accessible to both User and Admin) -->
       <div id="view-pos" class="card">
         <h3>Point of Sale</h3>
         <div class="row">
@@ -97,21 +96,20 @@
           <select id="itemSelect"></select>
           <input id="itemQty" type="number" min="1" value="1" />
         </div>
-        <button type="button" class="secondary" onclick="addCartItem()">+ Add to Cart</button>
+        <button type="button" class="secondary" onclick="addCartItem(this)">+ Add to Cart</button>
         <table><thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody id="cartBody"></tbody></table>
         <div class="row">
           <input id="payCash" type="number" placeholder="Cash ₦" value="0" />
           <input id="payTransfer" type="number" placeholder="Transfer ₦" value="0" />
         </div>
         <input id="payCard" type="number" placeholder="POS/Card ₦" value="0" />
-        <button type="button" onclick="checkoutSale(event)">Complete Sale</button>
+        <button type="button" onclick="checkoutSale(this)">Complete Sale</button>
         <div class="row" style="margin-top:8px;">
-          <button type="button" class="secondary" onclick="connectBluetoothPrinter()">🖨️ Connect Mini POS</button>
-          <button type="button" onclick="printLastReceipt()">Print Last Receipt</button>
+          <button type="button" class="secondary" onclick="connectBluetoothPrinter(this)">🖨️ Connect Mini POS</button>
+          <button type="button" onclick="printLastReceipt(this)">Print Last Receipt</button>
         </div>
       </div>
 
-      <!-- STOCK TAB (Admin) -->
       <div id="view-stock" class="card hidden">
         <h3>Add / Restock Inventory</h3>
         <div class="row">
@@ -123,10 +121,9 @@
           <input id="stPrice" type="number" placeholder="Selling Price ₦" />
         </div>
         <input id="stQty" type="number" placeholder="Quantity" />
-        <button type="button" onclick="saveStock(event)">Save Stock</button>
+        <button type="button" onclick="saveStock(this)">Save Stock</button>
       </div>
 
-      <!-- DEBTORS & REPAYMENT LOG (Admin) -->
       <div id="view-debtors" class="card hidden">
         <h3>Debtors</h3>
         <div id="debtorsList"></div>
@@ -137,13 +134,11 @@
         </table>
       </div>
 
-      <!-- REPORTS TAB (Admin) -->
       <div id="view-reports" class="card hidden">
         <h3>Sales & Daily Summary</h3>
         <p id="reportStats"></p>
       </div>
 
-      <!-- USERS TAB (Admin) -->
       <div id="view-users" class="card hidden">
         <h3>Add Admin or Sales User</h3>
         <input id="newUserName" placeholder="User Name" />
@@ -153,14 +148,14 @@
           <option value="user">User (Sell & Print Only)</option>
           <option value="admin">Admin (All Features)</option>
         </select>
-        <button type="button" onclick="createUser(event)">Add User</button>
+        <button type="button" onclick="createUser(this)">Add User</button>
       </div>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzgv2VlqzEoPolYnOB9i1z-LReDVtPoDTswiFJQB31u2Jx3JFgZVsidmOP37Vqwosve/exec";
-    const ALLOW_LOCAL_FALLBACK = true;
+    const PROCESSING_LABEL = "procesiing .....";
 
     let deferredPrompt = null;
     let bluetoothDevice = null;
@@ -180,29 +175,44 @@
       document.getElementById("installBanner").classList.remove("hidden");
     });
 
-    async function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("installBanner").classList.add("hidden");
+    async function runWithLock(btn, fn) {
+      if (btn && btn.dataset.locked === "1") return;
+      if (btn) {
+        btn.dataset.locked = "1";
+        if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = PROCESSING_LABEL;
+      }
+      try {
+        return await fn();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = btn.dataset.origText || "Submit";
+          btn.dataset.locked = "0";
+        }
+      }
+    }
+
+    async function installPWA(btn) {
+      await runWithLock(btn, async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById("installBanner").classList.add("hidden");
+      });
     }
 
     function toggleAuthMode(mode) {
       document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
       document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
-    }
-
-    function setBusy(btn, busy, busyText) {
-      if (!btn) return;
-      if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
-      btn.disabled = busy;
-      btn.textContent = busy ? busyText : btn.dataset.origText;
+      document.getElementById("authStatus").textContent = "";
     }
 
     async function api(action, payload = {}) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const timer = setTimeout(() => controller.abort(), 20000);
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -216,7 +226,7 @@
         try {
           json = JSON.parse(raw);
         } catch {
-          throw new Error("Backend returned non-JSON. Confirm Web App access is Anyone and redeployed.");
+          throw new Error("Server returned HTML instead of JSON. Check Apps Script deployment access is Anyone.");
         }
         if (!res.ok || !json.ok) {
           throw new Error(json.error || `HTTP ${res.status}`);
@@ -227,66 +237,59 @@
       }
     }
 
-    async function registerBusiness(ev) {
-      const btn = ev?.currentTarget || document.querySelector("#registerForm button");
-      const businessName = regBusiness.value.trim();
-      const ownerName = regOwner.value.trim();
-      const phone = regPhone.value.trim();
-      const pin = (regPin.value || "1234").trim();
+    async function registerBusiness(btn) {
+      await runWithLock(btn, async () => {
+        const businessName = regBusiness.value.trim();
+        const ownerName = regOwner.value.trim();
+        const phone = regPhone.value.trim();
+        const pin = (regPin.value || "1234").trim();
 
-      if (!businessName || !ownerName || phone.replace(/[^0-9]/g, "").length < 7) {
-        return alert("Please enter Business Name, Your Name, and a valid Phone Number.");
-      }
+        if (!businessName || !ownerName || phone.replace(/[^0-9]/g, "").length < 7) {
+          authStatus.textContent = "Please fill Business Name, Your Name, and a valid Phone Number.";
+          return alert(authStatus.textContent);
+        }
 
-      setBusy(btn, true, "Registering...");
-      try {
-        const data = await api("registerTenant", { businessName, ownerName, phone, pin });
-        session = data;
-        localStorage.setItem("alhaqq_session", JSON.stringify(session));
-        alert("Registered! Workspace ID: " + session.tenantId);
-        await bootSession();
-      } catch (err) {
-        console.error(err);
-        if (ALLOW_LOCAL_FALLBACK && confirm("Could not reach backend (" + err.message + "). Open in local preview mode?")) {
-          session = {
-            tenantId: "LOCAL-DEMO",
-            businessName,
-            user: { username: ownerName, phone, role: "admin" },
-            offlineDemo: true
-          };
+        authStatus.textContent = PROCESSING_LABEL;
+        try {
+          const data = await api("registerTenant", { businessName, ownerName, phone, pin });
+          session = data;
           localStorage.setItem("alhaqq_session", JSON.stringify(session));
+          authStatus.textContent = "";
+          alert("Registered! Workspace ID: " + session.tenantId);
           await bootSession();
-        } else {
+        } catch (err) {
+          authStatus.textContent = "Error: " + err.message;
           alert("Registration failed: " + err.message);
         }
-      } finally {
-        setBusy(btn, false);
-      }
+      });
     }
 
-    async function loginStaff(ev) {
-      const btn = ev?.currentTarget || document.querySelector("#loginForm button");
-      setBusy(btn, true, "Signing in...");
-      try {
-        const data = await api("loginUser", {
-          tenantId: loginTenantId.value.trim(),
-          phone: loginPhone.value.trim(),
-          pin: loginPin.value.trim()
-        });
-        session = data;
-        localStorage.setItem("alhaqq_session", JSON.stringify(session));
-        await bootSession();
-      } catch (err) {
-        alert("Login failed: " + err.message);
-      } finally {
-        setBusy(btn, false);
-      }
+    async function loginStaff(btn) {
+      await runWithLock(btn, async () => {
+        authStatus.textContent = PROCESSING_LABEL;
+        try {
+          const data = await api("loginUser", {
+            tenantId: loginTenantId.value.trim(),
+            phone: loginPhone.value.trim(),
+            pin: loginPin.value.trim()
+          });
+          session = data;
+          localStorage.setItem("alhaqq_session", JSON.stringify(session));
+          authStatus.textContent = "";
+          await bootSession();
+        } catch (err) {
+          authStatus.textContent = "Error: " + err.message;
+          alert("Login failed: " + err.message);
+        }
+      });
     }
 
-    function logout() {
-      localStorage.removeItem("alhaqq_session");
-      session = null;
-      location.reload();
+    function logout(btn) {
+      runWithLock(btn, async () => {
+        localStorage.removeItem("alhaqq_session");
+        session = null;
+        location.reload();
+      });
     }
 
     async function bootSession() {
@@ -312,11 +315,6 @@
     }
 
     async function refreshData() {
-      if (session?.offlineDemo) {
-        renderDebtorsAndPayments();
-        reportStats.textContent = "Local preview mode (no backend sync).";
-        return;
-      }
       try {
         appData = await api("getAppData", { tenantId: session.tenantId, role: session.user.role });
         itemSelect.innerHTML = (appData.inventory || []).map(i =>
@@ -329,20 +327,20 @@
       }
     }
 
-    function addCartItem() {
-      const opt = itemSelect.selectedOptions[0];
-      if (!opt) return alert("No stock item available.");
-      const qty = Number(itemQty.value) || 1;
-      const price = Number(opt.dataset.price) || 0;
-      cart.push({ code: opt.value, name: opt.dataset.name, qty, price, total: qty * price });
-      cartBody.innerHTML = cart.map(c => `<tr><td>${c.name}</td><td>${c.qty}</td><td>₦${c.total}</td></tr>`).join("");
+    async function addCartItem(btn) {
+      await runWithLock(btn, async () => {
+        const opt = itemSelect.selectedOptions[0];
+        if (!opt) return alert("No stock item available.");
+        const qty = Number(itemQty.value) || 1;
+        const price = Number(opt.dataset.price) || 0;
+        cart.push({ code: opt.value, name: opt.dataset.name, qty, price, total: qty * price });
+        cartBody.innerHTML = cart.map(c => `<tr><td>${c.name}</td><td>${c.qty}</td><td>₦${c.total}</td></tr>`).join("");
+      });
     }
 
-    async function checkoutSale(ev) {
-      const btn = ev?.currentTarget;
-      if (!cart.length) return alert("Cart is empty.");
-      setBusy(btn, true, "Saving...");
-      try {
+    async function checkoutSale(btn) {
+      await runWithLock(btn, async () => {
+        if (!cart.length) return alert("Cart is empty.");
         const saleTotal = cart.reduce((s, c) => s + c.total, 0);
         const existing = (appData.customers || []).find(c => c.phone.replace(/[^0-9]/g, "") === custPhone.value.replace(/[^0-9]/g, ""));
         const prevDebt = existing ? existing.balance : 0;
@@ -364,17 +362,11 @@
         cartBody.innerHTML = "";
         await refreshData();
         await printReceiptText(buildReceiptText(receipt));
-      } catch (err) {
-        alert("Checkout failed: " + err.message);
-      } finally {
-        setBusy(btn, false);
-      }
+      });
     }
 
-    async function saveStock(ev) {
-      const btn = ev?.currentTarget;
-      setBusy(btn, true, "Saving...");
-      try {
+    async function saveStock(btn) {
+      await runWithLock(btn, async () => {
         await api("saveStock", {
           tenantId: session.tenantId,
           role: session.user.role,
@@ -386,11 +378,7 @@
         });
         alert("Stock saved.");
         await refreshData();
-      } catch (err) {
-        alert("Stock error: " + err.message);
-      } finally {
-        setBusy(btn, false);
-      }
+      });
     }
 
     function renderDebtorsAndPayments() {
@@ -398,7 +386,7 @@
       debtorsList.innerHTML = debtors.map(d =>
         `<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #e2e8f0;">
           <span><b>${d.customername}</b> (${d.phone}) — ₦${d.balance.toLocaleString()}</span>
-          <button type="button" style="width:auto;margin:0;padding:6px 10px;" onclick="recordDebtPayment('${d.phone}', ${d.balance})">Record Pay</button>
+          <button type="button" style="width:auto;margin:0;padding:6px 10px;" onclick="recordDebtPayment(this, '${d.phone}', ${d.balance})">Record Pay</button>
         </div>`
       ).join("") || "<p>No debtors.</p>";
 
@@ -407,10 +395,10 @@
       ).join("");
     }
 
-    async function recordDebtPayment(phone, maxBal) {
-      const amt = Number(prompt(`Enter payment amount (Balance: ₦${maxBal}):`, maxBal));
-      if (!amt || amt <= 0) return;
-      try {
+    async function recordDebtPayment(btn, phone, maxBal) {
+      await runWithLock(btn, async () => {
+        const amt = Number(prompt(`Enter payment amount (Balance: ₦${maxBal}):`, maxBal));
+        if (!amt || amt <= 0) return;
         const res = await api("payDebt", {
           tenantId: session.tenantId,
           phone,
@@ -419,15 +407,11 @@
         });
         alert(`Recorded! Remaining debt: ₦${Number(res.newBalance).toLocaleString()}`);
         await refreshData();
-      } catch (err) {
-        alert("Payment error: " + err.message);
-      }
+      });
     }
 
-    async function createUser(ev) {
-      const btn = ev?.currentTarget;
-      setBusy(btn, true, "Adding...");
-      try {
+    async function createUser(btn) {
+      await runWithLock(btn, async () => {
         const res = await api("addUser", {
           tenantId: session.tenantId,
           role: session.user.role,
@@ -437,16 +421,12 @@
           newRole: newUserRole.value
         });
         alert(res.message);
-      } catch (err) {
-        alert("Add user failed: " + err.message);
-      } finally {
-        setBusy(btn, false);
-      }
+      });
     }
 
-    async function connectBluetoothPrinter() {
-      if (!navigator.bluetooth) return alert("Web Bluetooth not supported here. Use browser print.");
-      try {
+    async function connectBluetoothPrinter(btn) {
+      await runWithLock(btn, async () => {
+        if (!navigator.bluetooth) return alert("Web Bluetooth not supported here. Use browser print.");
         bluetoothDevice = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
           optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
@@ -456,9 +436,7 @@
         const chars = await service.getCharacteristics();
         printerCharacteristic = chars[0];
         alert("Connected to Mini POS printer: " + bluetoothDevice.name);
-      } catch (err) {
-        alert("Printer connection failed: " + err.message);
-      }
+      });
     }
 
     function buildReceiptText(r) {
@@ -499,9 +477,11 @@
       }
     }
 
-    function printLastReceipt() {
-      if (!lastReceipt) return alert("No receipt yet.");
-      printReceiptText(buildReceiptText(lastReceipt));
+    async function printLastReceipt(btn) {
+      await runWithLock(btn, async () => {
+        if (!lastReceipt) return alert("No receipt yet.");
+        await printReceiptText(buildReceiptText(lastReceipt));
+      });
     }
 
     bootSession();
