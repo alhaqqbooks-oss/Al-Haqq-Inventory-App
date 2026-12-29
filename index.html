@@ -107,6 +107,12 @@
       <div id="headerTitle">AL-HAQQ INVENTORY APP</div>
       <small id="headerMeta" style="font-size:0.72rem; opacity:0.9;">Not signed in</small>
     </div>
+        <div class="header-actions">
+      <button id="installBtn" type="button" class="refresh-btn hidden" onclick="triggerInstall(this)">⬇ Install</button>
+      <button type="button" class="refresh-btn" onclick="loadAppData(this)">🔄 Refresh</button>
+      <button id="logoutBtn" type="button" class="refresh-btn hidden" onclick="logout(this)">Logout</button>
+    </div>
+
     <div class="header-actions">
       <button type="button" class="refresh-btn" onclick="loadAppData(this)">🔄 Refresh</button>
       <button id="logoutBtn" type="button" class="refresh-btn hidden" onclick="logout(this)">Logout</button>
@@ -1026,6 +1032,38 @@
     function printItemSalesPerformance(btn) { printHtml("ITEM SALES PERFORMANCE", itemSalesPerfContainer.innerHTML, btn); }
 
     bootSession();
+
+    let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById("installBtn");
+  if (btn) btn.classList.remove("hidden");
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById("installBtn");
+  if (btn) btn.classList.add("hidden");
+});
+
+async function triggerInstall(btn) {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice.catch(() => {});
+    deferredInstallPrompt = null;
+    btn.classList.add("hidden");
+    return;
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(
+    isIos
+      ? "On iPhone/iPad: tap Share (square with arrow) then 'Add to Home Screen'."
+      : "Open the browser menu (⋮) and tap 'Install app' or 'Add to Home screen'."
+  );
+}
+
   </script>
 </body>
 </html>
