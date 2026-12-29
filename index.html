@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AL-HAQQ INVENTORY APP</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root { --primary:#0f766e; --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --danger:#dc2626; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:#0f172a; padding-bottom:64px; }
+    header { background:var(--primary); color:#fff; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand img { width:36px; height:36px; border-radius:8px; object-fit:cover; background:#fff; }
+    .wrap { max-width:720px; margin:16px auto; padding:0 12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    input, select, button { width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); font-size:14px; margin-top:6px; }
+    button { background:var(--primary); color:#fff; border:none; font-weight:600; cursor:pointer; }
+    button.secondary { background:#0284c7; }
+    button.danger { background:var(--danger); }
+    .nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .nav button { width:auto; flex:1; min-width:95px; background:#fff; color:#334155; border:1px solid var(--border); }
+    .nav button.active { background:var(--primary); color:#fff; }
+    .hidden { display:none !important; }
+    .install-bar { background:#ecfdf5; border:1px solid #10b981; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    .install-bar button { width:auto; margin:0; padding:8px 12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="./logo.png" alt="Logo" />
+      <div>
+        <div id="headerBusinessName" style="font-weight:700;">AL-HAQQ INVENTORY APP</div>
+        <small id="headerUserMeta" style="opacity:.9;">Not signed in</small>
+      </div>
+    </div>
+    <button id="logoutBtn" class="danger hidden" style="width:auto;margin:0;padding:6px 10px;" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="wrap">
+    <!-- PWA Install Prompt Banner -->
+    <div id="installBanner" class="install-bar hidden">
+      <span>Install <b>AL-HAQQ INVENTORY APP</b> on your device</span>
+      <button onclick="installPWA()">Install App</button>
+    </div>
+
+    <!-- AUTH / REGISTRATION SCREEN -->
+    <div id="authScreen" class="card">
+      <h2 style="margin-top:0;">Register or Sign In</h2>
+      <div class="row">
+        <button class="secondary" onclick="toggleAuthMode('register')">New Business Register</button>
+        <button onclick="toggleAuthMode('login')">Staff Login</button>
+      </div>
+
+      <div id="registerForm">
+        <input id="regBusiness" placeholder="Business / Organisation Name (required)" />
+        <input id="regOwner" placeholder="Your Full Name / User Name (required)" />
+        <input id="regPhone" placeholder="Phone Number (required)" />
+        <input id="regPin" type="password" placeholder="Set 4-digit PIN (default 1234)" />
+        <button onclick="registerBusiness()">Register & Start</button>
+      </div>
+
+      <div id="loginForm" class="hidden">
+        <input id="loginTenantId" placeholder="Workspace / Tenant ID (e.g. TNT-...)" />
+        <input id="loginPhone" placeholder="Staff Phone Number" />
+        <input id="loginPin" type="password" placeholder="PIN" />
+        <button onclick="loginStaff()">Sign In</button>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appScreen" class="hidden">
+      <div class="nav">
+        <button id="tab-pos" class="active" onclick="showTab('pos')">🛒 POS</button>
+        <button id="tab-stock" class="admin-only" onclick="showTab('stock')">📦 Stock</button>
+        <button id="tab-debtors" class="admin-only" onclick="showTab('debtors')">👥 Debtors</button>
+        <button id="tab-reports" class="admin-only" onclick="showTab('reports')">📊 Reports</button>
+        <button id="tab-users" class="admin-only" onclick="showTab('users')">🔐 Users</button>
+      </div>
+
+      <!-- POS TAB (Accessible to both User and Admin) -->
+      <div id="view-pos" class="card">
+        <h3>Point of Sale</h3>
+        <div class="row">
+          <input id="custName" placeholder="Customer Name" />
+          <input id="custPhone" placeholder="Customer Phone" />
+        </div>
+        <div class="row">
+          <select id="itemSelect"></select>
+          <input id="itemQty" type="number" min="1" value="1" />
+        </div>
+        <button class="secondary" onclick="addCartItem()">+ Add to Cart</button>
+        <table><thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody id="cartBody"></tbody></table>
+        <div class="row">
+          <input id="payCash" type="number" placeholder="Cash ₦" value="0" />
+          <input id="payTransfer" type="number" placeholder="Transfer ₦" value="0" />
+        </div>
+        <input id="payCard" type="number" placeholder="POS/Card ₦" value="0" />
+        <button onclick="checkoutSale()">Complete Sale</button>
+        <div class="row" style="margin-top:8px;">
+          <button class="secondary" onclick="connectBluetoothPrinter()">🖨️ Connect Mini POS</button>
+          <button onclick="printLastReceipt()">Print Last Receipt</button>
+        </div>
+      </div>
+
+      <!-- STOCK TAB (Admin) -->
+      <div id="view-stock" class="card hidden">
+        <h3>Add / Restock Inventory</h3>
+        <div class="row">
+          <input id="stCode" placeholder="Code" />
+          <input id="stName" placeholder="Item Name" />
+        </div>
+        <div class="row">
+          <input id="stCost" type="number" placeholder="Purchase Price ₦" />
+          <input id="stPrice" type="number" placeholder="Selling Price ₦" />
+        </div>
+        <input id="stQty" type="number" placeholder="Quantity" />
+        <button onclick="saveStock()">Save Stock</button>
+      </div>
+
+      <!-- DEBTORS & REPAYMENT LOG (Admin) -->
+      <div id="view-debtors" class="card hidden">
+        <h3>Debtors</h3>
+        <div id="debtorsList"></div>
+        <h4 style="margin-top:16px;">Debt Repayment History (Recording Log)</h4>
+        <table>
+          <thead><tr><th>Date</th><th>Customer</th><th>Paid</th><th>Remaining</th></tr></thead>
+          <tbody id="debtPaymentsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- REPORTS TAB (Admin) -->
+      <div id="view-reports" class="card hidden">
+        <h3>Sales & Daily Summary</h3>
+        <p id="reportStats"></p>
+      </div>
+
+      <!-- USERS TAB (Admin) -->
+      <div id="view-users" class="card hidden">
+        <h3>Add Admin or Sales User</h3>
+        <input id="newUserName" placeholder="User Name" />
+        <input id="newUserPhone" placeholder="Phone Number" />
+        <input id="newUserPin" type="password" placeholder="4-digit PIN" />
+        <select id="newUserRole">
+          <option value="user">User (Sell & Print Only)</option>
+          <option value="admin">Admin (All Features)</option>
+        </select>
+        <button onclick="createUser()">Add User</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // REPLACE with your deployed Google Apps Script Web App URL
+    const API_URL = "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec";
+
+    let deferredPrompt = null;
+    let bluetoothDevice = null;
+    let printerCharacteristic = null;
+    let session = JSON.parse(localStorage.getItem("alhaqq_session") || "null");
+    let appData = { inventory: [], customers: [], sales: [], debtPayments: [] };
+    let cart = [];
+    let lastReceipt = null;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBanner").classList.remove("hidden");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBanner").classList.add("hidden");
+    }
+
+    function toggleAuthMode(mode) {
+      document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+    }
+
+    async function api(action, payload = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Request failed");
+      return json.data;
+    }
+
+    async function registerBusiness() {
+      const data = await api("registerTenant", {
+        businessName: regBusiness.value,
+        ownerName: regOwner.value,
+        phone: regPhone.value,
+        pin: regPin.value || "1234"
+      });
+      session = data;
+      localStorage.setItem("alhaqq_session", JSON.stringify(session));
+      alert("Registered! Your Workspace ID is: " + session.tenantId);
+      bootSession();
+    }
+
+    async function loginStaff() {
+      const data = await api("loginUser", {
+        tenantId: loginTenantId.value,
+        phone: loginPhone.value,
+        pin: loginPin.value
+      });
+      session = data;
+      localStorage.setItem("alhaqq_session", JSON.stringify(session));
+      bootSession();
+    }
+
+    function logout() {
+      localStorage.removeItem("alhaqq_session");
+      session = null;
+      location.reload();
+    }
+
+    async function bootSession() {
+      if (!session) return;
+      authScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      headerBusinessName.textContent = session.businessName || "AL-HAQQ INVENTORY APP";
+      headerUserMeta.textContent = `${session.user.username} (${session.user.role.toUpperCase()}) • ${session.tenantId}`;
+
+      const isAdmin = session.user.role === "admin";
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
+      await refreshData();
+    }
+
+    function showTab(tab) {
+      ["pos", "stock", "debtors", "reports", "users"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-" + t);
+        if (btn) btn.classList.toggle("active", t === tab);
+      });
+    }
+
+    async function refreshData() {
+      appData = await api("getAppData", { tenantId: session.tenantId, role: session.user.role });
+      itemSelect.innerHTML = appData.inventory.map(i =>
+        `<option value="${i.code}" data-name="${i.itemname}" data-price="${i.sellingprice}">${i.itemname} (₦${i.sellingprice} | ${i.quantity})</option>`
+      ).join("");
+      renderDebtorsAndPayments();
+      reportStats.textContent = `Total Sales Records: ${appData.sales.length} | Total Debtors Balance: ₦${Number(appData.stats?.totalDebt || 0).toLocaleString()}`;
+    }
+
+    function addCartItem() {
+      const opt = itemSelect.selectedOptions[0];
+      if (!opt) return;
+      const qty = Number(itemQty.value) || 1;
+      const price = Number(opt.dataset.price) || 0;
+      cart.push({ code: opt.value, name: opt.dataset.name, qty, price, total: qty * price });
+      cartBody.innerHTML = cart.map(c => `<tr><td>${c.name}</td><td>${c.qty}</td><td>₦${c.total}</td></tr>`).join("");
+    }
+
+    async function checkoutSale() {
+      if (!cart.length) return alert("Cart is empty.");
+      const saleTotal = cart.reduce((s, c) => s + c.total, 0);
+      const existing = appData.customers.find(c => c.phone.replace(/[^0-9]/g,"") === custPhone.value.replace(/[^0-9]/g,""));
+      const prevDebt = existing ? existing.balance : 0;
+
+      const receipt = await api("checkout", {
+        tenantId: session.tenantId,
+        recordedBy: session.user.username,
+        customerName: custName.value || "Walk-in Customer",
+        customerPhone: custPhone.value || "0000000000",
+        items: cart,
+        saleTotal,
+        prevDebt,
+        cashPaid: Number(payCash.value) || 0,
+        transferPaid: Number(payTransfer.value) || 0,
+        cardPaid: Number(payCard.value) || 0
+      });
+      lastReceipt = receipt;
+      cart = [];
+      cartBody.innerHTML = "";
+      await refreshData();
+      await printReceiptText(buildReceiptText(receipt));
+    }
+
+    async function saveStock() {
+      await api("saveStock", {
+        tenantId: session.tenantId,
+        role: session.user.role,
+        code: stCode.value,
+        name: stName.value,
+        purchasePrice: Number(stCost.value) || 0,
+        sellingPrice: Number(stPrice.value) || 0,
+        quantity: Number(stQty.value) || 0
+      });
+      alert("Stock saved.");
+      await refreshData();
+    }
+
+    function renderDebtorsAndPayments() {
+      const debtors = appData.customers.filter(c => c.balance > 0);
+      debtorsList.innerHTML = debtors.map(d =>
+        `<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #e2e8f0;">
+          <span><b>${d.customername}</b> (${d.phone}) — ₦${d.balance.toLocaleString()}</span>
+          <button style="width:auto;margin:0;padding:6px 10px;" onclick="recordDebtPayment('${d.phone}', ${d.balance})">Record Pay</button>
+        </div>`
+      ).join("") || "<p>No debtors.</p>";
+
+      debtPaymentsBody.innerHTML = (appData.debtPayments || []).slice().reverse().map(p =>
+        `<tr><td>${p.date}</td><td>${p.customerName}</td><td>₦${p.amountPaid.toLocaleString()}</td><td>₦${p.remainingDebt.toLocaleString()}</td></tr>`
+      ).join("");
+    }
+
+    async function recordDebtPayment(phone, maxBal) {
+      const amt = Number(prompt(`Enter payment amount (Balance: ₦${maxBal}):`, maxBal));
+      if (!amt || amt <= 0) return;
+      const res = await api("payDebt", {
+        tenantId: session.tenantId,
+        phone,
+        amount: amt,
+        recordedBy: session.user.username
+      });
+      alert(`Recorded! Remaining debt: ₦${res.newBalance.toLocaleString()}`);
+      await refreshData();
+    }
+
+    async function createUser() {
+      const res = await api("addUser", {
+        tenantId: session.tenantId,
+        role: session.user.role,
+        username: newUserName.value,
+        phone: newUserPhone.value,
+        pin: newUserPin.value || "1234",
+        newRole: newUserRole.value
+      });
+      alert(res.message);
+    }
+
+    // Mini POS Bluetooth ESC/POS printing (Chrome/Edge on Android/Desktop)
+    async function connectBluetoothPrinter() {
+      if (!navigator.bluetooth) return alert("Web Bluetooth not supported here. Use browser print.");
+      bluetoothDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
+      });
+      const server = await bluetoothDevice.gatt.connect();
+      const service = await server.getPrimaryService("000018f0-0000-1000-8000-00805f9b34fb");
+      const chars = await service.getCharacteristics();
+      printerCharacteristic = chars[0];
+      alert("Connected to Mini POS printer: " + bluetoothDevice.name);
+    }
+
+    function buildReceiptText(r) {
+      const lines = [
+        session.businessName.toUpperCase(),
+        "AL-HAQQ INVENTORY APP",
+        `Served by: ${session.user.username}`,
+        `Invoice: ${r.invoiceId}`,
+        `Date: ${r.date}`,
+        `Customer: ${r.customerName} (${r.phone})`,
+        "--------------------------------",
+        ...(r.items || []).map(i => `${i.name} x${i.qty} = N${i.total}`),
+        "--------------------------------",
+        `Sale Total: N${r.saleTotal}`,
+        `Prev Debt:  N${r.prevDebt}`,
+        `Grand Tot:  N${r.grandTotal}`,
+        `Paid:       N${r.amountPaid}`,
+        `Balance:    N${r.balanceDebt}`,
+        "Thank you!",
+        "\n\n"
+      ];
+      return lines.join("\n");
+    }
+
+    async function printReceiptText(text) {
+      if (printerCharacteristic) {
+        const encoder = new TextEncoder();
+        const init = new Uint8Array([0x1B, 0x40]); // ESC @
+        await printerCharacteristic.writeValue(init);
+        const bytes = encoder.encode(text.replace(/₦/g, "N"));
+        for (let i = 0; i < bytes.length; i += 180) {
+          await printerCharacteristic.writeValue(bytes.slice(i, i + 180));
+        }
+        return;
+      }
+      const w = window.open("", "_blank", "width=320,height=500");
+      w.document.write(`<pre style="font-family:monospace;font-size:12px;">${text}</pre>`);
+      w.print();
+    }
+
+    function printLastReceipt() {
+      if (!lastReceipt) return alert("No receipt yet.");
+      printReceiptText(buildReceiptText(lastReceipt));
+    }
+
+    bootSession();
+  </script>
+</body>
+</html>
