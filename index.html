@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="manifest" href="./manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Al-Haqq POS">
+  <meta name="apple-mobile-web-app-title" content="AL-HAQQ POS">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
   <meta name="theme-color" content="#0f766e">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AL-HAQQ BOOKS AND STATIONERY STORE</title>
+  <title>AL-HAQQ INVENTORY APP</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -71,7 +71,7 @@
     }
     button.secondary { background: var(--accent); }
     button.danger { background: var(--danger); }
-    button.small { padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; }
+    button.small { padding: 0.4rem 0.7rem; font-size: 0.78rem; width: auto; }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
     .cart-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; margin-bottom: 1rem; font-size: 0.85rem; }
     .cart-table th, .cart-table td { border-bottom: 1px solid var(--border); padding: 0.5rem; text-align: left; }
@@ -88,6 +88,7 @@
     .qty-out { color: var(--danger); font-weight: bold; }
     .qty-low { color: var(--warning); font-weight: bold; }
     .qty-normal { color: var(--success); font-weight: bold; }
+    .help-note { font-size: 0.8rem; color: var(--text-light); background: #f1f5f9; padding: 0.7rem; border-radius: 8px; margin-top: 0.75rem; line-height: 1.45; }
     #receiptRenderContainer { position: absolute; left: -9999px; top: -9999px; width: 320px; background: #ffffff; padding: 15px; border: 1px solid #ccc; font-family: monospace; color: #000; }
     @media print {
       body * { visibility: hidden; }
@@ -103,7 +104,7 @@
 <body>
   <header>
     <div>
-      <div id="headerTitle">AL-HAQQ BOOKS AND STATIONERY STORE</div>
+      <div id="headerTitle">AL-HAQQ INVENTORY APP</div>
       <small id="headerMeta" style="font-size:0.72rem; opacity:0.9;">Not signed in</small>
     </div>
     <div class="header-actions">
@@ -120,19 +121,46 @@
         <button type="button" class="secondary" onclick="toggleAuthMode('register')">New Business Register</button>
         <button type="button" onclick="toggleAuthMode('login')">Staff Login</button>
       </div>
+
       <div id="registerForm">
-        <div class="form-group"><label>Business Name</label><input id="regBusiness" placeholder="AL-HAQQ BOOKS AND STATIONERY STORE"></div>
-        <div class="form-group"><label>Owner / Admin Name</label><input id="regOwner" placeholder="Full Name"></div>
-        <div class="form-group"><label>Phone Number (leading 0 supported)</label><input id="regPhone" placeholder="08063094940"></div>
-        <div class="form-group"><label>Set 4-digit PIN</label><input id="regPin" type="password" placeholder="1234"></div>
-        <button type="button" onclick="registerBusiness(this)">Register & Start</button>
+        <div class="form-group">
+          <label>Business Name</label>
+          <input id="regBusiness" placeholder="AL-HAQQ INVENTORY APP">
+        </div>
+        <div class="form-group">
+          <label>Owner / Admin Name</label>
+          <input id="regOwner" placeholder="Full Name">
+        </div>
+        <div class="form-group">
+          <label>Phone Number (leading 0 supported)</label>
+          <input id="regPhone" placeholder="08063094940">
+        </div>
+        <div class="form-group">
+          <label>Set 4-digit PIN</label>
+          <input id="regPin" type="password" placeholder="1234">
+        </div>
+        <button type="button" onclick="registerBusiness(this)">Register &amp; Start</button>
       </div>
+
       <div id="loginForm" class="hidden">
-        <div class="form-group"><label>Workspace / Tenant ID</label><input id="loginTenantId" placeholder="TNT-XXXXXXXX"></div>
-        <div class="form-group"><label>Phone Number (leading 0 supported)</label><input id="loginPhone" placeholder="08063094940"></div>
-        <div class="form-group"><label>PIN</label><input id="loginPin" type="password" placeholder="PIN"></div>
+        <div class="form-group">
+          <label>Workspace / Tenant ID</label>
+          <input id="loginTenantId" placeholder="TNT-XXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>Phone Number (leading 0 supported)</label>
+          <input id="loginPhone" placeholder="08063094940">
+        </div>
+        <div class="form-group">
+          <label>PIN</label>
+          <input id="loginPin" type="password" placeholder="PIN">
+        </div>
         <button type="button" onclick="loginStaff(this)">Sign In</button>
+        <div class="help-note">
+          <strong>Forgot Tenant ID or PIN?</strong> Ask your Admin to check the Master DB <code>tenants</code> / <code>users</code> sheet, or use the <strong>Users</strong> tab once signed in to update your PIN.
+        </div>
       </div>
+
       <div id="authStatus" class="loading" style="padding:0.6rem 0 0;"></div>
     </div>
 
@@ -160,8 +188,9 @@
           <div class="form-group"><label>Customer Phone Number</label><input type="text" id="posCustPhone" placeholder="080..."></div>
           <div id="customerDebtNotice" style="font-size:0.85rem; color:var(--danger); margin-bottom:0.8rem; font-weight:600;"></div>
           <hr style="border:0; border-top:1px solid var(--border); margin:1rem 0;">
+
           <div class="form-group">
-            <label style="color:var(--primary-dark); font-weight:600;">🔍 Search & Select Item</label>
+            <label style="color:var(--primary-dark); font-weight:600;">🔍 Search &amp; Select Item</label>
             <input type="text" id="posSearchInput" placeholder="Start typing item name or code..." oninput="handlePOSSearch()" onfocus="handlePOSSearch()" autocomplete="off">
             <input type="hidden" id="selectedItemCode">
             <div id="autocompleteList" class="autocomplete-results"></div>
@@ -199,11 +228,11 @@
 
           <div class="form-group"><label>Amount Paid Now (₦)</label><input type="number" id="cartPaid" value="0" readonly style="background:#f1f5f9;"></div>
           <div class="form-group"><label>New Balance / Total Remaining Debt (₦)</label><input type="number" id="cartBalance" readonly value="0" style="background:#f1f5f9; color:var(--danger); font-weight:bold;"></div>
-          <button id="completeSaleBtn" type="button" onclick="completeSale(this)" style="background:var(--success);">Complete Sale & Process Receipt</button>
+          <button id="completeSaleBtn" type="button" onclick="completeSale(this)" style="background:var(--success);">Complete Sale &amp; Process Receipt</button>
         </div>
 
         <div class="card">
-          <h2>Lookup & Re-Print Customer Receipt</h2>
+          <h2>Lookup &amp; Re-Print Customer Receipt</h2>
           <div class="form-group">
             <label style="color:var(--primary-dark); font-weight:600;">🔍 Search Receipt (Name, Phone, or Invoice ID)</label>
             <input type="text" id="receiptSearchInput" placeholder="Type customer name, phone, or invoice number..." oninput="renderReceiptLookup()" onfocus="renderReceiptLookup()" autocomplete="off">
@@ -282,7 +311,7 @@
       <!-- DAILY SUMMARY VIEW -->
       <div id="summaryTab" class="view">
         <div class="card">
-          <h2>Record Daily Summary & Balances</h2>
+          <h2>Record Daily Summary &amp; Balances</h2>
           <form id="dailySummaryForm" onsubmit="return false;">
             <div class="form-group"><label>Summary Date</label><input type="date" id="summaryDate" required onchange="onSummaryDateChange()"></div>
             <div class="form-row-2col">
@@ -339,7 +368,7 @@
           <div class="form-group">
             <label>Role</label>
             <select id="newUserRole">
-              <option value="user">User (POS & Print Only)</option>
+              <option value="user">User (POS &amp; Print Only)</option>
               <option value="admin">Admin (All Features)</option>
             </select>
           </div>
@@ -378,7 +407,7 @@
       <h2>Sale Receipt Generated</h2>
       <div id="receiptImageContainer" style="margin:1rem 0; overflow-x:auto;"><div class="loading">Generating image...</div></div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" onclick="downloadAndSendWhatsAppReceipt('receiptRenderContainer', currentReceiptObj, this)" style="background:#0284c7;">Download & Send WhatsApp Receipt</button>
+        <button type="button" onclick="downloadAndSendWhatsAppReceipt('receiptRenderContainer', currentReceiptObj, this)" style="background:#0284c7;">Download &amp; Send WhatsApp Receipt</button>
         <button type="button" onclick="closeReceiptModal()" style="background:#64748b;">Done / Close</button>
       </div>
     </div>
@@ -388,9 +417,9 @@
   <div id="printableArea"></div>
 
   <script>
+    const APP_NAME = "AL-HAQQ INVENTORY APP";
     const API_URL = "https://script.google.com/macros/s/AKfycbzgv2VlqzEoPolYnOB9i1z-LReDVtPoDTswiFJQB31u2Jx3JFgZVsidmOP37Vqwosve/exec";
-    const PROCESSING_LABEL = "procesiing .....";
-
+    const PROCESSING_LABEL = "processing .....";
     let session = JSON.parse(localStorage.getItem("alhaqq_session") || "null");
     let appData = null;
     let cart = [];
@@ -447,12 +476,12 @@
 
     async function registerBusiness(btn) {
       await runWithLock(btn, async () => {
-        const businessName = regBusiness.value.trim();
+        const businessName = regBusiness.value.trim() || APP_NAME;
         const ownerName = regOwner.value.trim();
         const phone = regPhone.value.trim();
         const pin = (regPin.value || "1234").trim();
-        if (!businessName || !ownerName || normalizePhone(phone).length < 7) {
-          return alert("Enter Business Name, Owner Name, and valid Phone Number.");
+        if (!ownerName || normalizePhone(phone).length < 7) {
+          return alert("Enter Owner Name and a valid Phone Number.");
         }
         const data = await api("registerTenant", { businessName, ownerName, phone, pin });
         session = data;
@@ -488,7 +517,7 @@
       authScreen.classList.add("hidden");
       appScreen.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
-      headerTitle.textContent = session.businessName || "AL-HAQQ BOOKS AND STATIONERY STORE";
+      headerTitle.textContent = session.businessName || APP_NAME;
       headerMeta.textContent = `${session.user.username} (${session.user.role.toUpperCase()}) • ${session.tenantId}`;
       const isAdmin = String(session.user.role).toLowerCase() === "admin";
       document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
@@ -761,6 +790,7 @@
         date: s.date || new Date().toISOString(),
         customerName: s.customerName || s.customername || "Walk-in Customer",
         phone: s.phone || "N/A",
+        summary: s.itemssummary || "",
         saleTotal: Number(s.saleTotal ?? s.saletotal ?? 0),
         prevDebt: Number(s.prevDebt ?? s.prevdebt ?? 0),
         grandTotal: Number(s.grandTotal ?? s.grandtotal ?? 0),
@@ -775,7 +805,7 @@
       currentReceiptObj = r;
       const itemsHtml = (r.items || []).map(i => `<tr><td><b>${i.name}</b></td><td style="text-align:center;">${i.qty}</td><td style="text-align:right;">₦${i.price}</td><td style="text-align:right;"><b>₦${i.total}</b></td></tr>`).join("");
       receiptRenderContainer.innerHTML = `
-        <div style="text-align:center;"><h3>${session.businessName || "AL-HAQQ BOOKS & STATIONERY STORE"}</h3><p style="font-size:12px;">Sales Payment Receipt</p></div>
+        <div style="text-align:center;"><h3>${session.businessName || APP_NAME}</h3><p style="font-size:12px;">Sales Payment Receipt</p></div>
         <hr style="border-top:1px dashed #000; margin:5px 0;">
         <p style="font-size:12px;"><b>Invoice:</b> ${r.invoiceId}</p>
         <p style="font-size:12px;"><b>Date:</b> ${r.date}</p>
@@ -809,7 +839,7 @@
         document.body.appendChild(link); link.click(); document.body.removeChild(link);
         let digits = String(r.phone || "").replace(/[^0-9]/g, "");
         if (digits.startsWith("0")) digits = "234" + digits.slice(1);
-        const msg = encodeURIComponent(`*${session.businessName || "AL-HAQQ POS"}*\nInvoice: ${r.invoiceId}\nCustomer: ${r.customerName}\nTotal: ₦${Number(r.saleTotal).toLocaleString()}\nBalance Debt: ₦${Number(r.balanceDebt).toLocaleString()}`);
+        const msg = encodeURIComponent(`*${session.businessName || APP_NAME}*\nInvoice: ${r.invoiceId}\nCustomer: ${r.customerName}\nTotal: ₦${Number(r.saleTotal).toLocaleString()}\nBalance Debt: ₦${Number(r.balanceDebt).toLocaleString()}`);
         window.open(digits.length >= 10 ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`, "_blank");
       });
     }
@@ -842,8 +872,30 @@
       repCardPay.innerText = "₦" + cardSum.toLocaleString();
       salesListContainer.innerHTML = rows.length ? `<table class="cart-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Action</th></tr></thead><tbody>${rows.map(s => {
         const p = parseReceipt(s);
-        return `<tr><td>${p.invoiceId}</td><td>${p.customerName}</td><td>₦${p.saleTotal.toLocaleString()}</td><td><button type="button" class="small" onclick="openReceiptById('${p.invoiceId}')">Receipt</button></td></tr>`;
+        const isVoided = String(p.summary || "").startsWith("[VOIDED]");
+        return `<tr>
+          <td>${p.invoiceId}${isVoided ? ' <small style="color:var(--danger);">(VOID)</small>' : ''}</td>
+          <td>${p.customerName}</td>
+          <td>₦${p.saleTotal.toLocaleString()}</td>
+          <td style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button type="button" class="small" onclick="openReceiptById('${p.invoiceId}')">Receipt</button>
+            ${!isVoided ? `<button type="button" class="small danger" onclick="voidSaleById('${p.invoiceId}', this)">Void</button>` : ''}
+          </td>
+        </tr>`;
       }).join("")}</tbody></table>` : '<div class="loading">No sales for selected date.</div>';
+    }
+
+    async function voidSaleById(invoiceId, btn) {
+      if (!confirm(`Void invoice ${invoiceId}? This restores stock and reverts customer balance.`)) return;
+      await runWithLock(btn, async () => {
+        const res = await api("voidSale", {
+          tenantId: session.tenantId,
+          role: session.user.role,
+          invoiceId
+        });
+        alert(res.message || "Invoice voided.");
+        await loadAppData();
+      }).catch(err => alert("Void error: " + err.message));
     }
 
     function renderDebtors() {
@@ -858,6 +910,7 @@
       modalCustDebt.innerText = "Current Debt: ₦" + Number(debt).toLocaleString();
       debtPayAmount.value = debt; payDebtModal.style.display = "flex";
     }
+
     function closeDebtModal() { payDebtModal.style.display = "none"; }
 
     async function submitDebtPayment(btn) {
@@ -957,14 +1010,17 @@
         window.print();
       });
     }
+
     function printStockList(btn) {
       const rows = (appData?.inventory || []).map(i => `<tr><td>${i.code}</td><td>${i.itemname}</td><td>₦${i.sellingprice}</td><td>${i.quantity}</td></tr>`).join("");
       printHtml("STOCK INVENTORY REPORT", `<table border="1" style="width:100%;border-collapse:collapse;"><thead><tr><th>Code</th><th>Name</th><th>Price</th><th>Qty</th></tr></thead><tbody>${rows}</tbody></table>`, btn);
     }
+
     function printDebtorsList(btn) {
       const rows = (appData?.customers || []).filter(c => Number(c.balance) > 0).map(d => `<tr><td>${d.customername}</td><td>${d.phone}</td><td>₦${d.balance}</td></tr>`).join("");
       printHtml("CUSTOMER DEBTORS LIST", `<table border="1" style="width:100%;border-collapse:collapse;"><thead><tr><th>Name</th><th>Phone</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table>`, btn);
     }
+
     function printDailySummary(btn) { printHtml("DAILY SALES SUMMARY", salesListContainer.innerHTML, btn); }
     function printRangeSummaryReport(btn) { printHtml("RANGE SUMMARY REPORT", rangeSummaryContainer.innerHTML, btn); }
     function printItemSalesPerformance(btn) { printHtml("ITEM SALES PERFORMANCE", itemSalesPerfContainer.innerHTML, btn); }
