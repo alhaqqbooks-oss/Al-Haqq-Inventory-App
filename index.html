@@ -1,179 +1,410 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AL-HAQQ INVENTORY APP</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="apple-touch-icon" href="./logo.png" />
-  <meta name="theme-color" content="#0f766e" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Al-Haqq POS">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AL-HAQQ BOOKS AND STATIONERY STORE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --primary:#0f766e; --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --danger:#dc2626; }
-    *, *::before, *::after { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:#0f172a; padding-bottom:64px; }
-    header { background:var(--primary); color:#fff; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .brand { display:flex; align-items:center; gap:10px; }
-    .brand img { width:36px; height:36px; border-radius:8px; object-fit:cover; background:#fff; }
-    .wrap { max-width:720px; margin:16px auto; padding:0 12px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    input, select, button { width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); font-size:14px; margin-top:6px; }
-    button { background:var(--primary); color:#fff; border:none; font-weight:600; cursor:pointer; }
-    button.secondary { background:#0284c7; }
-    button.danger { background:var(--danger); }
-    button:disabled { opacity:0.65; cursor:not-allowed; }
-    .nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
-    .nav button { width:auto; flex:1; min-width:95px; background:#fff; color:#334155; border:1px solid var(--border); }
-    .nav button.active { background:var(--primary); color:#fff; }
-    .hidden { display:none !important; }
-    .install-bar { background:#ecfdf5; border:1px solid #10b981; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
-    .install-bar button { width:auto; margin:0; padding:8px 12px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
-    .status-msg { font-size:13px; color:#475569; margin-top:8px; min-height:18px; }
+    :root {
+      --primary: #0f766e; --primary-dark: #115e59; --accent: #0284c7;
+      --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --text-light: #64748b;
+      --border: #e2e8f0; --danger: #dc2626; --warning: #d97706; --success: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: var(--primary); color: white; padding: 0.9rem 1rem;
+      font-size: 1.05rem; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .refresh-btn {
+      background: rgba(255,255,255,0.2); border: 1px solid white; color: white;
+      padding: 0.35rem 0.65rem; font-size: 0.75rem; border-radius: 6px; cursor: pointer; width: auto;
+    }
+    .container { padding: 1rem; max-width: 720px; margin: 0 auto; }
+    .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 1rem; }
+    @media (max-width: 640px) { .nav-grid { grid-template-columns: repeat(3, 1fr); } }
+    .nav-btn {
+      background: var(--card); border: 1px solid var(--border); padding: 0.6rem 0.25rem;
+      text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--text-light);
+      border-radius: 8px; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 8px; flex-wrap: wrap; }
+    h2 { font-size: 1.05rem; color: var(--primary-dark); }
+    .btn-print { background: #334155; color: white; padding: 0.4rem 0.75rem; font-size: 0.78rem; border-radius: 6px; cursor: pointer; width: auto; }
+    .form-group { margin-bottom: 0.85rem; position: relative; }
+    label { display: block; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.3rem; }
+    input, select {
+      width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.95rem; outline: none; background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .form-row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .autocomplete-results {
+      position: absolute; top: 100%; left: 0; right: 0; background: #ffffff;
+      border: 1px solid var(--primary); border-radius: 8px; max-height: 200px;
+      overflow-y: auto; z-index: 1000; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none;
+    }
+    .autocomplete-item { padding: 0.6rem 0.8rem; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .autocomplete-item:hover { background-color: #f0fdf4; color: var(--primary-dark); font-weight: 600; }
+    button {
+      background: var(--primary); color: white; border: none; width: 100%; padding: 0.8rem;
+      border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    button.secondary { background: var(--accent); }
+    button.danger { background: var(--danger); }
+    button.small { padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .cart-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; margin-bottom: 1rem; font-size: 0.85rem; }
+    .cart-table th, .cart-table td { border-bottom: 1px solid var(--border); padding: 0.5rem; text-align: left; }
+    .remove-item-btn { background: var(--danger); color: white; border: none; padding: 0.25rem 0.45rem; font-size: 0.75rem; border-radius: 4px; cursor: pointer; width: auto; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    .stat-card { background: var(--card); padding: 1rem; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-card h3 { font-size: 0.8rem; color: var(--text-light); }
+    .stat-card p { font-size: 1.1rem; font-weight: 700; color: var(--primary-dark); margin-top: 0.2rem; }
+    .list-item { background: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 8px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+    .loading { text-align: center; padding: 1.5rem; color: var(--text-light); }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal-content { background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 450px; max-height: 90vh; overflow-y: auto; }
+    .custom-item-box { background: #f0fdf4; border: 1px dashed #16a34a; padding: 0.85rem; border-radius: 8px; margin-bottom: 1rem; }
+    .qty-out { color: var(--danger); font-weight: bold; }
+    .qty-low { color: var(--warning); font-weight: bold; }
+    .qty-normal { color: var(--success); font-weight: bold; }
+    #receiptRenderContainer { position: absolute; left: -9999px; top: -9999px; width: 320px; background: #ffffff; padding: 15px; border: 1px solid #ccc; font-family: monospace; color: #000; }
+    @media print {
+      body * { visibility: hidden; }
+      #printableArea, #printableArea * { visibility: visible; }
+      #printableArea { position: absolute; left: 0; top: 0; width: 100%; font-family: monospace; color: #000; font-size: 12px; }
+    }
+    .payment-group { width: 100%; margin-bottom: 15px; }
+    .payment-heading { margin: 0 0 10px 0; font-size: 15px; font-weight: bold; }
+    .payment-inputs-row { display: flex; gap: 10px; width: 100%; }
+    .input-col { flex: 1; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <img src="./logo.png" alt="Logo" />
-      <div>
-        <div id="headerBusinessName" style="font-weight:700;">AL-HAQQ INVENTORY APP</div>
-        <small id="headerUserMeta" style="opacity:.9;">Not signed in</small>
-      </div>
+    <div>
+      <div id="headerTitle">AL-HAQQ BOOKS AND STATIONERY STORE</div>
+      <small id="headerMeta" style="font-size:0.72rem; opacity:0.9;">Not signed in</small>
     </div>
-    <button id="logoutBtn" type="button" class="danger hidden" style="width:auto;margin:0;padding:6px 10px;" onclick="logout(this)">Logout</button>
+    <div class="header-actions">
+      <button type="button" class="refresh-btn" onclick="loadAppData(this)">🔄 Refresh</button>
+      <button id="logoutBtn" type="button" class="refresh-btn hidden" onclick="logout(this)">Logout</button>
+    </div>
   </header>
 
-  <div class="wrap">
-    <div id="installBanner" class="install-bar hidden">
-      <span>Install <b>AL-HAQQ INVENTORY APP</b> on your device</span>
-      <button type="button" onclick="installPWA(this)">Install App</button>
-    </div>
-
+  <div class="container">
+    <!-- AUTH SCREEN -->
     <div id="authScreen" class="card">
-      <h2 style="margin-top:0;">Register or Sign In</h2>
-      <div class="row">
+      <h2 style="margin-bottom:0.8rem;">Register or Sign In</h2>
+      <div class="form-row-2col" style="margin-bottom:1rem;">
         <button type="button" class="secondary" onclick="toggleAuthMode('register')">New Business Register</button>
         <button type="button" onclick="toggleAuthMode('login')">Staff Login</button>
       </div>
-
       <div id="registerForm">
-        <input id="regBusiness" placeholder="Business / Organisation Name (required)" />
-        <input id="regOwner" placeholder="Your Full Name / User Name (required)" />
-        <input id="regPhone" placeholder="Phone Number (required)" />
-        <input id="regPin" type="password" placeholder="Set 4-digit PIN (default 1234)" />
+        <div class="form-group"><label>Business Name</label><input id="regBusiness" placeholder="AL-HAQQ BOOKS AND STATIONERY STORE"></div>
+        <div class="form-group"><label>Owner / Admin Name</label><input id="regOwner" placeholder="Full Name"></div>
+        <div class="form-group"><label>Phone Number (leading 0 supported)</label><input id="regPhone" placeholder="08063094940"></div>
+        <div class="form-group"><label>Set 4-digit PIN</label><input id="regPin" type="password" placeholder="1234"></div>
         <button type="button" onclick="registerBusiness(this)">Register & Start</button>
       </div>
-
       <div id="loginForm" class="hidden">
-        <input id="loginTenantId" placeholder="Workspace / Tenant ID (e.g. TNT-...)" />
-        <input id="loginPhone" placeholder="Staff Phone Number" />
-        <input id="loginPin" type="password" placeholder="PIN" />
+        <div class="form-group"><label>Workspace / Tenant ID</label><input id="loginTenantId" placeholder="TNT-XXXXXXXX"></div>
+        <div class="form-group"><label>Phone Number (leading 0 supported)</label><input id="loginPhone" placeholder="08063094940"></div>
+        <div class="form-group"><label>PIN</label><input id="loginPin" type="password" placeholder="PIN"></div>
         <button type="button" onclick="loginStaff(this)">Sign In</button>
       </div>
-
-      <div id="authStatus" class="status-msg"></div>
+      <div id="authStatus" class="loading" style="padding:0.6rem 0 0;"></div>
     </div>
 
+    <!-- MAIN APP -->
     <div id="appScreen" class="hidden">
-      <div class="nav">
-        <button id="tab-pos" type="button" class="active" onclick="showTab('pos')">🛒 POS</button>
-        <button id="tab-stock" type="button" class="admin-only" onclick="showTab('stock')">📦 Stock</button>
-        <button id="tab-debtors" type="button" class="admin-only" onclick="showTab('debtors')">👥 Debtors</button>
-        <button id="tab-reports" type="button" class="admin-only" onclick="showTab('reports')">📊 Reports</button>
-        <button id="tab-users" type="button" class="admin-only" onclick="showTab('users')">🔐 Users</button>
+      <div class="nav-grid">
+        <div class="nav-btn active" onclick="switchTab('pos')">🛒 POS Sales</div>
+        <div class="nav-btn admin-only" onclick="switchTab('stock')">📦 Stock</div>
+        <div class="nav-btn admin-only" onclick="switchTab('reports')">📊 Reports</div>
+        <div class="nav-btn admin-only" onclick="switchTab('debtors')">👥 Debtors</div>
+        <div class="nav-btn admin-only" onclick="switchTab('summaryTab')">📈 Summary</div>
+        <div class="nav-btn admin-only" onclick="switchTab('usersTab')">🔐 Users</div>
       </div>
 
-      <div id="view-pos" class="card">
-        <h3>Point of Sale</h3>
-        <div class="row">
-          <input id="custName" placeholder="Customer Name" />
-          <input id="custPhone" placeholder="Customer Phone" />
+      <!-- POS VIEW -->
+      <div id="pos" class="view active">
+        <div class="card">
+          <h2>New Sale Checkout</h2>
+          <div class="form-group">
+            <label for="posCustomerSelect">Select Existing Customer:</label>
+            <input type="text" id="posCustomerSelect" list="customerDatalist" placeholder="Type name or phone number..." oninput="fillCustomerDebt()">
+            <datalist id="customerDatalist"></datalist>
+          </div>
+          <div class="form-group"><label>Customer Name</label><input type="text" id="posCustName" placeholder="Customer Name"></div>
+          <div class="form-group"><label>Customer Phone Number</label><input type="text" id="posCustPhone" placeholder="080..."></div>
+          <div id="customerDebtNotice" style="font-size:0.85rem; color:var(--danger); margin-bottom:0.8rem; font-weight:600;"></div>
+          <hr style="border:0; border-top:1px solid var(--border); margin:1rem 0;">
+          <div class="form-group">
+            <label style="color:var(--primary-dark); font-weight:600;">🔍 Search & Select Item</label>
+            <input type="text" id="posSearchInput" placeholder="Start typing item name or code..." oninput="handlePOSSearch()" onfocus="handlePOSSearch()" autocomplete="off">
+            <input type="hidden" id="selectedItemCode">
+            <div id="autocompleteList" class="autocomplete-results"></div>
+          </div>
+          <div class="form-group"><label>Quantity</label><input type="number" id="posItemQty" value="1" min="1"></div>
+          <button type="button" class="secondary" onclick="addToCart(this)">+ Add Inventory Item to Cart</button>
+
+          <div class="custom-item-box" style="margin-top:1rem;">
+            <h3 style="font-size:0.85rem; color:var(--primary-dark); margin-bottom:0.5rem;">➕ Add Custom / Pieces Item</h3>
+            <div class="form-group"><input type="text" id="customItemName" placeholder="Item Name / Description"></div>
+            <div class="form-row-2col">
+              <input type="number" id="customItemPrice" placeholder="Price (₦)" min="1">
+              <input type="number" id="customItemQty" value="1" min="1" placeholder="Qty">
+            </div>
+            <button type="button" onclick="addCustomToCart(this)" style="background:var(--success); margin-top:0.5rem; padding:0.55rem; font-size:0.85rem;">+ Add Custom Item to Cart</button>
+          </div>
+
+          <table class="cart-table">
+            <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th>Action</th></tr></thead>
+            <tbody id="cartBody"><tr><td colspan="5" style="text-align:center; color:var(--text-light);">Cart is empty</td></tr></tbody>
+          </table>
+
+          <div class="form-group"><label>Current Sale Total (₦)</label><input type="number" id="cartTotal" readonly value="0" style="background:#f1f5f9; font-weight:bold;"></div>
+          <div class="form-group"><label>Previous Outstanding Debt (₦)</label><input type="number" id="prevDebtInput" readonly value="0" style="background:#fee2e2; color:var(--danger); font-weight:bold;"></div>
+          <div class="form-group"><label>Grand Total Payable (₦)</label><input type="number" id="grandTotalInput" readonly value="0" style="background:#f1f5f9; font-size:1.1rem; font-weight:bold; color:var(--primary-dark);"></div>
+
+          <div class="payment-group">
+            <h4 class="payment-heading">Payment Mode</h4>
+            <div class="payment-inputs-row">
+              <div class="input-col"><label for="cashPayInput">Cash (₦)</label><input type="number" id="cashPayInput" placeholder="0" oninput="calculateBalance()"></div>
+              <div class="input-col"><label for="transferPayInput">Transfer (₦)</label><input type="number" id="transferPayInput" placeholder="0" oninput="calculateBalance()"></div>
+              <div class="input-col"><label for="cardPayInput">POS/Card (₦)</label><input type="number" id="cardPayInput" placeholder="0" oninput="calculateBalance()"></div>
+            </div>
+          </div>
+
+          <div class="form-group"><label>Amount Paid Now (₦)</label><input type="number" id="cartPaid" value="0" readonly style="background:#f1f5f9;"></div>
+          <div class="form-group"><label>New Balance / Total Remaining Debt (₦)</label><input type="number" id="cartBalance" readonly value="0" style="background:#f1f5f9; color:var(--danger); font-weight:bold;"></div>
+          <button id="completeSaleBtn" type="button" onclick="completeSale(this)" style="background:var(--success);">Complete Sale & Process Receipt</button>
         </div>
-        <div class="row">
-          <select id="itemSelect"></select>
-          <input id="itemQty" type="number" min="1" value="1" />
-        </div>
-        <button type="button" class="secondary" onclick="addCartItem(this)">+ Add to Cart</button>
-        <table><thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody id="cartBody"></tbody></table>
-        <div class="row">
-          <input id="payCash" type="number" placeholder="Cash ₦" value="0" />
-          <input id="payTransfer" type="number" placeholder="Transfer ₦" value="0" />
-        </div>
-        <input id="payCard" type="number" placeholder="POS/Card ₦" value="0" />
-        <button type="button" onclick="checkoutSale(this)">Complete Sale</button>
-        <div class="row" style="margin-top:8px;">
-          <button type="button" class="secondary" onclick="connectBluetoothPrinter(this)">🖨️ Connect Mini POS</button>
-          <button type="button" onclick="printLastReceipt(this)">Print Last Receipt</button>
+
+        <div class="card">
+          <h2>Lookup & Re-Print Customer Receipt</h2>
+          <div class="form-group">
+            <label style="color:var(--primary-dark); font-weight:600;">🔍 Search Receipt (Name, Phone, or Invoice ID)</label>
+            <input type="text" id="receiptSearchInput" placeholder="Type customer name, phone, or invoice number..." oninput="renderReceiptLookup()" onfocus="renderReceiptLookup()" autocomplete="off">
+            <div id="receiptAutocompleteList" class="autocomplete-results"></div>
+          </div>
         </div>
       </div>
 
-      <div id="view-stock" class="card hidden">
-        <h3>Add / Restock Inventory</h3>
-        <div class="row">
-          <input id="stCode" placeholder="Code" />
-          <input id="stName" placeholder="Item Name" />
+      <!-- STOCK VIEW -->
+      <div id="stock" class="view">
+        <div class="card">
+          <h2>Add / Restock Inventory</h2>
+          <form id="stockForm" onsubmit="handleStockSave(event, this)">
+            <div class="form-group">
+              <label>Item Code / Barcode</label>
+              <input type="text" id="stockCode" list="stockCodeList" required placeholder="Type code or name..." oninput="lookupStockCode()" autocomplete="off">
+              <datalist id="stockCodeList"></datalist>
+            </div>
+            <div class="form-group"><label>Item Name</label><input type="text" id="stockName" required placeholder="Item Name"></div>
+            <div class="form-row-2col">
+              <div class="form-group"><label>Purchase Price (₦)</label><input type="number" id="stockPurchasePrice" placeholder="0"></div>
+              <div class="form-group"><label>Selling Price (₦)</label><input type="number" id="stockPrice" required placeholder="0"></div>
+            </div>
+            <div class="form-group"><label>Quantity to Add</label><input type="number" id="stockQty" required placeholder="Qty"></div>
+            <button type="submit" id="saveStockBtn">Save Stock Item</button>
+          </form>
         </div>
-        <div class="row">
-          <input id="stCost" type="number" placeholder="Purchase Price ₦" />
-          <input id="stPrice" type="number" placeholder="Selling Price ₦" />
+        <div class="card">
+          <div class="card-header">
+            <h2>Inventory List</h2>
+            <button type="button" class="btn-print" onclick="printStockList(this)">🖨️ Print Stock</button>
+          </div>
+          <div class="form-group"><input type="text" id="inventorySearch" placeholder="🔍 Search inventory list..." oninput="renderStockList()"></div>
+          <div id="stockListContainer"><div class="loading">Loading stock...</div></div>
         </div>
-        <input id="stQty" type="number" placeholder="Quantity" />
-        <button type="button" onclick="saveStock(this)">Save Stock</button>
       </div>
 
-      <div id="view-debtors" class="card hidden">
-        <h3>Debtors</h3>
-        <div id="debtorsList"></div>
-        <h4 style="margin-top:16px;">Debt Repayment History (Recording Log)</h4>
-        <table>
-          <thead><tr><th>Date</th><th>Customer</th><th>Paid</th><th>Remaining</th></tr></thead>
-          <tbody id="debtPaymentsBody"></tbody>
-        </table>
+      <!-- REPORTS VIEW -->
+      <div id="reports" class="view">
+        <div class="card">
+          <h2>Daily Sales Summary</h2>
+          <div class="form-group"><label>Select Date</label><input type="date" id="dailyReportDate" onchange="renderDailyReport()"></div>
+          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="toggleCostCheck" style="width:auto;" onchange="toggleStockCostDisplay(this.checked)">
+            <label for="toggleCostCheck" style="margin:0; font-weight:bold; cursor:pointer;">Show Total Stock Cost Value</label>
+          </div>
+          <div id="costValueContainer" style="display:none; font-size:1.1rem; font-weight:bold; color:var(--success); margin-bottom:0.75rem;">
+            Total Stock Cost Value: ₦<span id="totalStockCost">0.00</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><h3>Total Sales</h3><p id="repDailySales">₦0</p></div>
+            <div class="stat-card"><h3>Cash Payments</h3><p id="repCashPay">₦0</p></div>
+            <div class="stat-card"><h3>Transfer Payment</h3><p id="repTransferPay">₦0</p></div>
+            <div class="stat-card"><h3>POS/Card Payment</h3><p id="repCardPay">₦0</p></div>
+            <div class="stat-card"><h3>Total Debtors Bal</h3><p id="repTotalDebt" style="color:var(--danger);">₦0</p></div>
+          </div>
+          <button type="button" class="btn-print" style="width:100%;" onclick="printDailySummary(this)">🖨️ Print Daily Summary Report</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Filtered Sales Transactions</h2></div>
+          <div id="salesListContainer"><div class="loading">Loading sales...</div></div>
+        </div>
       </div>
 
-      <div id="view-reports" class="card hidden">
-        <h3>Sales & Daily Summary</h3>
-        <p id="reportStats"></p>
+      <!-- DEBTORS VIEW -->
+      <div id="debtors" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h2>Customer Debtors List</h2>
+            <button type="button" class="btn-print" onclick="printDebtorsList(this)">🖨️ Print Debtors</button>
+          </div>
+          <div id="debtorsListContainer"><div class="loading">Loading debtors...</div></div>
+        </div>
       </div>
 
-      <div id="view-users" class="card hidden">
-        <h3>Add Admin or Sales User</h3>
-        <input id="newUserName" placeholder="User Name" />
-        <input id="newUserPhone" placeholder="Phone Number" />
-        <input id="newUserPin" type="password" placeholder="4-digit PIN" />
-        <select id="newUserRole">
-          <option value="user">User (Sell & Print Only)</option>
-          <option value="admin">Admin (All Features)</option>
-        </select>
-        <button type="button" onclick="createUser(this)">Add User</button>
+      <!-- DAILY SUMMARY VIEW -->
+      <div id="summaryTab" class="view">
+        <div class="card">
+          <h2>Record Daily Summary & Balances</h2>
+          <form id="dailySummaryForm" onsubmit="return false;">
+            <div class="form-group"><label>Summary Date</label><input type="date" id="summaryDate" required onchange="onSummaryDateChange()"></div>
+            <div class="form-row-2col">
+              <div class="form-group"><label>Opening Stock (₦)</label><input type="number" id="openStock" readonly value="0"></div>
+              <div class="form-group"><label>Closing Stock (₦)</label><input type="number" id="closeStock" readonly value="0"></div>
+            </div>
+            <div class="form-row-2col">
+              <div class="form-group"><label>Opening Cash (₦)</label><input type="number" id="openCash" readonly value="0"></div>
+              <div class="form-group"><label>Closing Cash (₦)</label><input type="number" id="closeCash" placeholder="0" oninput="calculateDailyProfitLoss()"></div>
+            </div>
+            <div class="form-row-2col">
+              <div class="form-group"><label>Opening Debtors (₦)</label><input type="number" id="openDebtors" readonly value="0"></div>
+              <div class="form-group"><label>Closing Debtors (₦)</label><input type="number" id="closeDebtors" readonly value="0"></div>
+            </div>
+            <div class="form-row-2col">
+              <div class="form-group"><label>Total Opening (₦)</label><input type="text" id="calculatedOpenValue" readonly value="₦0.00"></div>
+              <div class="form-group"><label>Total Closing (₦)</label><input type="text" id="calculatedCloseValue" readonly value="₦0.00"></div>
+            </div>
+            <div class="form-group"><label>Estimated Daily Profit / Loss (₦)</label><input type="text" id="calculatedProfitLoss" readonly value="₦0.00"></div>
+            <button type="button" id="saveSummaryBtn" onclick="handleSummarySave(this)">Save Daily Summary</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Days Summary Report</h2>
+            <button type="button" class="btn-print" onclick="printRangeSummaryReport(this)">🖨️ Print Range Report</button>
+          </div>
+          <div class="form-row-2col">
+            <div class="form-group"><label>From Date</label><input type="date" id="rangeStartDate" onchange="renderRangeSummaryTable()"></div>
+            <div class="form-group"><label>To Date</label><input type="date" id="rangeEndDate" onchange="renderRangeSummaryTable()"></div>
+          </div>
+          <div id="rangeSummaryContainer"><div class="loading">Select date range to view records.</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>📦 Item Sales Performance</h2>
+            <button type="button" class="btn-print" onclick="printItemSalesPerformance(this)">🖨️ Print Item Analysis</button>
+          </div>
+          <div class="form-row-2col">
+            <div class="form-group"><label>From Date</label><input type="date" id="itemPerfStartDate" onchange="fetchItemSalesPerformance()"></div>
+            <div class="form-group"><label>To Date</label><input type="date" id="itemPerfEndDate" onchange="fetchItemSalesPerformance()"></div>
+          </div>
+          <div id="itemSalesPerfContainer"><div class="loading">Select date range to view item sales quantities.</div></div>
+        </div>
+      </div>
+
+      <!-- USERS & PIN VIEW -->
+      <div id="usersTab" class="view">
+        <div class="card">
+          <h2>Add Admin or Sales User</h2>
+          <div class="form-group"><label>User Name</label><input id="newUserName" placeholder="Staff Name"></div>
+          <div class="form-group"><label>Phone Number (leading 0 supported)</label><input id="newUserPhone" placeholder="080..."></div>
+          <div class="form-group"><label>4-digit PIN</label><input id="newUserPin" type="password" placeholder="1234"></div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="newUserRole">
+              <option value="user">User (POS & Print Only)</option>
+              <option value="admin">Admin (All Features)</option>
+            </select>
+          </div>
+          <button type="button" onclick="createUser(this)">Add User</button>
+        </div>
+        <div class="card">
+          <h2>Change My PIN</h2>
+          <div class="form-row-2col">
+            <div class="form-group"><label>Current PIN</label><input id="oldPinInput" type="password"></div>
+            <div class="form-group"><label>New 4-digit PIN</label><input id="newPinInput" type="password"></div>
+          </div>
+          <button type="button" class="secondary" onclick="changeMyPin(this)">Update My PIN</button>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- DEBT PAYMENT MODAL -->
+  <div id="payDebtModal" class="modal">
+    <div class="modal-content">
+      <h2>Pay Outstanding Debt</h2>
+      <p id="modalCustName" style="font-size:0.9rem; margin-bottom:0.4rem; font-weight:bold;"></p>
+      <p id="modalCustDebt" style="font-size:0.85rem; color:var(--danger); margin-bottom:1rem;"></p>
+      <input type="hidden" id="modalCustPhone">
+      <div class="form-group"><label>Payment Amount (₦)</label><input type="number" id="debtPayAmount"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="submitDebtPayment(this)" style="background:var(--success);">Submit Payment</button>
+        <button type="button" onclick="closeDebtModal()" style="background:#64748b;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="receiptModal" class="modal">
+    <div class="modal-content" style="text-align:center;">
+      <h2>Sale Receipt Generated</h2>
+      <div id="receiptImageContainer" style="margin:1rem 0; overflow-x:auto;"><div class="loading">Generating image...</div></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" onclick="downloadAndSendWhatsAppReceipt('receiptRenderContainer', currentReceiptObj, this)" style="background:#0284c7;">Download & Send WhatsApp Receipt</button>
+        <button type="button" onclick="closeReceiptModal()" style="background:#64748b;">Done / Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="receiptRenderContainer"></div>
+  <div id="printableArea"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzgv2VlqzEoPolYnOB9i1z-LReDVtPoDTswiFJQB31u2Jx3JFgZVsidmOP37Vqwosve/exec";
     const PROCESSING_LABEL = "procesiing .....";
 
-    let deferredPrompt = null;
-    let bluetoothDevice = null;
-    let printerCharacteristic = null;
     let session = JSON.parse(localStorage.getItem("alhaqq_session") || "null");
-    let appData = { inventory: [], customers: [], sales: [], debtPayments: [], stats: { totalDebt: 0 } };
+    let appData = null;
     let cart = [];
-    let lastReceipt = null;
+    let currentReceiptObj = null;
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
 
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("installBanner").classList.remove("hidden");
-    });
+    function normalizePhone(val) {
+      let d = String(val || "").replace(/[^0-9]/g, "");
+      if (d.startsWith("234") && d.length > 10) d = d.slice(3);
+      return d.replace(/^0+/, "");
+    }
 
     async function runWithLock(btn, fn) {
       if (btn && btn.dataset.locked === "1") return;
@@ -194,14 +425,18 @@
       }
     }
 
-    async function installPWA(btn) {
-      await runWithLock(btn, async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        document.getElementById("installBanner").classList.add("hidden");
+    async function api(action, payload = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
       });
+      const raw = await res.text();
+      let json;
+      try { json = JSON.parse(raw); } catch { throw new Error("Backend returned non-JSON response."); }
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      return json.data;
     }
 
     function toggleAuthMode(mode) {
@@ -210,78 +445,34 @@
       document.getElementById("authStatus").textContent = "";
     }
 
-    async function api(action, payload = {}) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action, ...payload }),
-          signal: controller.signal
-        });
-        const raw = await res.text();
-        let json;
-        try {
-          json = JSON.parse(raw);
-        } catch {
-          throw new Error("Server returned HTML instead of JSON. Check Apps Script deployment access is Anyone.");
-        }
-        if (!res.ok || !json.ok) {
-          throw new Error(json.error || `HTTP ${res.status}`);
-        }
-        return json.data;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
     async function registerBusiness(btn) {
       await runWithLock(btn, async () => {
         const businessName = regBusiness.value.trim();
         const ownerName = regOwner.value.trim();
         const phone = regPhone.value.trim();
         const pin = (regPin.value || "1234").trim();
-
-        if (!businessName || !ownerName || phone.replace(/[^0-9]/g, "").length < 7) {
-          authStatus.textContent = "Please fill Business Name, Your Name, and a valid Phone Number.";
-          return alert(authStatus.textContent);
+        if (!businessName || !ownerName || normalizePhone(phone).length < 7) {
+          return alert("Enter Business Name, Owner Name, and valid Phone Number.");
         }
-
-        authStatus.textContent = PROCESSING_LABEL;
-        try {
-          const data = await api("registerTenant", { businessName, ownerName, phone, pin });
-          session = data;
-          localStorage.setItem("alhaqq_session", JSON.stringify(session));
-          authStatus.textContent = "";
-          alert("Registered! Workspace ID: " + session.tenantId);
-          await bootSession();
-        } catch (err) {
-          authStatus.textContent = "Error: " + err.message;
-          alert("Registration failed: " + err.message);
-        }
-      });
+        const data = await api("registerTenant", { businessName, ownerName, phone, pin });
+        session = data;
+        localStorage.setItem("alhaqq_session", JSON.stringify(session));
+        alert("Registered! Workspace ID: " + session.tenantId);
+        await bootSession();
+      }).catch(err => alert("Registration failed: " + err.message));
     }
 
     async function loginStaff(btn) {
       await runWithLock(btn, async () => {
-        authStatus.textContent = PROCESSING_LABEL;
-        try {
-          const data = await api("loginUser", {
-            tenantId: loginTenantId.value.trim(),
-            phone: loginPhone.value.trim(),
-            pin: loginPin.value.trim()
-          });
-          session = data;
-          localStorage.setItem("alhaqq_session", JSON.stringify(session));
-          authStatus.textContent = "";
-          await bootSession();
-        } catch (err) {
-          authStatus.textContent = "Error: " + err.message;
-          alert("Login failed: " + err.message);
-        }
-      });
+        const data = await api("loginUser", {
+          tenantId: loginTenantId.value.trim().toUpperCase(),
+          phone: loginPhone.value.trim(),
+          pin: loginPin.value.trim()
+        });
+        session = data;
+        localStorage.setItem("alhaqq_session", JSON.stringify(session));
+        await bootSession();
+      }).catch(err => alert("Login failed: " + err.message));
     }
 
     function logout(btn) {
@@ -297,192 +488,486 @@
       authScreen.classList.add("hidden");
       appScreen.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
-      headerBusinessName.textContent = session.businessName || "AL-HAQQ INVENTORY APP";
-      headerUserMeta.textContent = `${session.user.username} (${session.user.role.toUpperCase()}) • ${session.tenantId}`;
-
-      const isAdmin = session.user.role === "admin";
+      headerTitle.textContent = session.businessName || "AL-HAQQ BOOKS AND STATIONERY STORE";
+      headerMeta.textContent = `${session.user.username} (${session.user.role.toUpperCase()}) • ${session.tenantId}`;
+      const isAdmin = String(session.user.role).toLowerCase() === "admin";
       document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
-      showTab("pos");
-      await refreshData();
+      switchTab("pos");
+      await loadAppData();
     }
 
-    function showTab(tab) {
-      ["pos", "stock", "debtors", "reports", "users"].forEach(t => {
-        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
-        const btn = document.getElementById("tab-" + t);
-        if (btn) btn.classList.toggle("active", t === tab);
-      });
+    function switchTab(tabId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+      const order = ["pos", "stock", "reports", "debtors", "summaryTab", "usersTab"];
+      const idx = order.indexOf(tabId);
+      const btns = document.querySelectorAll(".nav-btn");
+      if (idx >= 0 && btns[idx]) btns[idx].classList.add("active");
+      if (tabId === "summaryTab") initDailySummaryTab();
     }
 
-    async function refreshData() {
-      try {
+    async function loadAppData(btn) {
+      if (!session) return;
+      const exec = async () => {
         appData = await api("getAppData", { tenantId: session.tenantId, role: session.user.role });
-        itemSelect.innerHTML = (appData.inventory || []).map(i =>
-          `<option value="${i.code}" data-name="${i.itemname}" data-price="${i.sellingprice}">${i.itemname} (₦${i.sellingprice} | ${i.quantity})</option>`
-        ).join("");
-        renderDebtorsAndPayments();
-        reportStats.textContent = `Total Sales Records: ${(appData.sales || []).length} | Total Debtors Balance: ₦${Number(appData.stats?.totalDebt || 0).toLocaleString()}`;
-      } catch (err) {
-        reportStats.textContent = "Could not sync data: " + err.message;
+        const dElem = document.getElementById("dailyReportDate");
+        if (dElem && !dElem.value) dElem.value = new Date().toISOString().split("T")[0];
+        refreshAllViews();
+        initDailySummaryTab();
+      };
+      if (btn) await runWithLock(btn, exec);
+      else await exec();
+    }
+
+    function refreshAllViews() {
+      if (!appData) return;
+      renderCustomerDropdown();
+      renderStockList();
+      renderDailyReport();
+      renderDebtors();
+      renderReceiptLookup();
+    }
+
+    function renderCustomerDropdown() {
+      const dl = document.getElementById("customerDatalist");
+      if (!dl) return;
+      let html = '<option value="Walk-in Customer"></option>';
+      (appData.customers || []).forEach(c => {
+        const name = String(c.customername || "").trim();
+        const phone = String(c.phone || "").trim();
+        const bal = Number(c.balance || 0);
+        const disp = phone ? `${name} - ${phone}` : name;
+        html += `<option value="${disp}">${name} | Debt: ₦${bal.toLocaleString()}</option>`;
+      });
+      dl.innerHTML = html;
+    }
+
+    function fillCustomerDebt() {
+      const val = posCustomerSelect.value.trim().toLowerCase();
+      if (!val || val === "walk-in customer") {
+        posCustName.value = "Walk-in Customer";
+        posCustPhone.value = "";
+        prevDebtInput.value = 0;
+        customerDebtNotice.innerText = "";
+        return calculateBalance();
+      }
+      const qPhone = normalizePhone(val);
+      const cust = (appData.customers || []).find(c => {
+        const cPhone = normalizePhone(c.phone);
+        const cName = String(c.customername || "").toLowerCase();
+        return `${cName} - ${String(c.phone || "").toLowerCase()}` === val || (qPhone && cPhone === qPhone) || cName === val;
+      });
+      if (cust) {
+        posCustName.value = cust.customername || "";
+        posCustPhone.value = cust.phone || "";
+        const debt = Number(cust.balance || 0);
+        prevDebtInput.value = debt;
+        customerDebtNotice.innerText = debt > 0 ? `⚠️ Existing debt: ₦${debt.toLocaleString()}` : "✅ No existing debt.";
+        calculateBalance();
       }
     }
 
-    async function addCartItem(btn) {
+    function handlePOSSearch() {
+      const q = posSearchInput.value.toLowerCase().trim();
+      const list = autocompleteList;
+      if (!q || !appData?.inventory) { list.style.display = "none"; return; }
+      const matches = appData.inventory.filter(i =>
+        String(i.itemname || "").toLowerCase().includes(q) || String(i.code || "").toLowerCase().includes(q)
+      );
+      if (!matches.length) {
+        list.innerHTML = '<div class="autocomplete-item">No matching items</div>';
+        list.style.display = "block";
+        return;
+      }
+      list.innerHTML = matches.map(i => {
+        const esc = String(i.itemname || "").replace(/'/g, "\\'");
+        return `<div class="autocomplete-item" onclick="selectPOSItem('${i.code}','${esc}',${i.sellingprice})"><b>${i.itemname}</b> <small>(${i.quantity} left)</small> - ₦${i.sellingprice}</div>`;
+      }).join("");
+      list.style.display = "block";
+    }
+
+    function selectPOSItem(code, name, price) {
+      selectedItemCode.value = code;
+      posSearchInput.value = `${name} - ₦${price}`;
+      autocompleteList.style.display = "none";
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#posSearchInput") && !e.target.closest("#autocompleteList")) autocompleteList.style.display = "none";
+      if (!e.target.closest("#receiptSearchInput") && !e.target.closest("#receiptAutocompleteList")) receiptAutocompleteList.style.display = "none";
+    });
+
+    function getStockColorClass(qty) {
+      const q = Number(qty);
+      if (q <= 0) return "qty-out";
+      if (q <= 2) return "qty-low";
+      return "qty-normal";
+    }
+
+    async function addToCart(btn) {
       await runWithLock(btn, async () => {
-        const opt = itemSelect.selectedOptions[0];
-        if (!opt) return alert("No stock item available.");
-        const qty = Number(itemQty.value) || 1;
-        const price = Number(opt.dataset.price) || 0;
-        cart.push({ code: opt.value, name: opt.dataset.name, qty, price, total: qty * price });
-        cartBody.innerHTML = cart.map(c => `<tr><td>${c.name}</td><td>${c.qty}</td><td>₦${c.total}</td></tr>`).join("");
+        const code = selectedItemCode.value;
+        const qty = Number(posItemQty.value);
+        if (!code || qty <= 0) return alert("Select an item first.");
+        const item = appData.inventory.find(i => String(i.code) === String(code));
+        if (!item) return alert("Item not found.");
+        const existing = cart.find(c => String(c.code) === String(code));
+        const inCart = existing ? existing.qty : 0;
+        if (inCart + qty > Number(item.quantity || 0)) return alert(`Only ${item.quantity} left in stock.`);
+        if (existing) { existing.qty += qty; existing.total = existing.qty * existing.price; }
+        else cart.push({ code: item.code, name: item.itemname, price: Number(item.sellingprice || 0), qty, total: Number(item.sellingprice || 0) * qty });
+        selectedItemCode.value = ""; posSearchInput.value = ""; posItemQty.value = 1;
+        renderCart();
       });
     }
 
-    async function checkoutSale(btn) {
+    async function addCustomToCart(btn) {
       await runWithLock(btn, async () => {
-        if (!cart.length) return alert("Cart is empty.");
-        const saleTotal = cart.reduce((s, c) => s + c.total, 0);
-        const existing = (appData.customers || []).find(c => c.phone.replace(/[^0-9]/g, "") === custPhone.value.replace(/[^0-9]/g, ""));
-        const prevDebt = existing ? existing.balance : 0;
+        const name = customItemName.value.trim();
+        const price = Number(customItemPrice.value);
+        const qty = Number(customItemQty.value);
+        if (!name || price <= 0 || qty <= 0) return alert("Enter valid custom item details.");
+        cart.push({ code: "MISC-" + Date.now().toString().slice(-4), name, price, qty, total: price * qty });
+        customItemName.value = ""; customItemPrice.value = ""; customItemQty.value = 1;
+        renderCart();
+      });
+    }
 
-        const receipt = await api("checkout", {
+    function removeFromCart(i) { cart.splice(i, 1); renderCart(); }
+
+    function renderCart() {
+      if (!cart.length) {
+        cartBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-light);">Cart is empty</td></tr>';
+        cartTotal.value = 0;
+        return calculateBalance();
+      }
+      let total = 0;
+      cartBody.innerHTML = cart.map((c, i) => {
+        total += c.total;
+        return `<tr><td>${c.name}</td><td>${c.qty}</td><td>₦${c.price}</td><td>₦${c.total}</td><td><button type="button" class="remove-item-btn" onclick="removeFromCart(${i})">❌</button></td></tr>`;
+      }).join("");
+      cartTotal.value = total;
+      calculateBalance();
+    }
+
+    function calculateBalance() {
+      const saleTotal = Number(cartTotal.value) || 0;
+      const prevDebt = Number(prevDebtInput.value) || 0;
+      const grand = saleTotal + prevDebt;
+      grandTotalInput.value = grand;
+      const paid = (Number(cashPayInput.value) || 0) + (Number(transferPayInput.value) || 0) + (Number(cardPayInput.value) || 0);
+      cartPaid.value = paid;
+      cartBalance.value = Math.max(0, grand - paid);
+    }
+
+    async function completeSale(btn) {
+      await runWithLock(btn, async () => {
+        const name = posCustName.value.trim();
+        if (!name || !cart.length) return alert("Provide customer name and add items.");
+        const saleTotal = cart.reduce((s, c) => s + c.total, 0);
+        const prevDebt = Number(prevDebtInput.value) || 0;
+        const res = await api("checkout", {
           tenantId: session.tenantId,
           recordedBy: session.user.username,
-          customerName: custName.value || "Walk-in Customer",
-          customerPhone: custPhone.value || "0000000000",
+          customerName: name,
+          customerPhone: posCustPhone.value.trim() || "00000000000",
           items: cart,
           saleTotal,
           prevDebt,
-          cashPaid: Number(payCash.value) || 0,
-          transferPaid: Number(payTransfer.value) || 0,
-          cardPaid: Number(payCard.value) || 0
+          cashPaid: Number(cashPayInput.value) || 0,
+          transferPaid: Number(transferPayInput.value) || 0,
+          cardPaid: Number(cardPayInput.value) || 0
         });
-        lastReceipt = receipt;
-        cart = [];
-        cartBody.innerHTML = "";
-        await refreshData();
-        await printReceiptText(buildReceiptText(receipt));
-      });
+        processAndShowReceiptModal(res);
+        cart = []; posCustName.value = ""; posCustPhone.value = ""; prevDebtInput.value = 0;
+        cashPayInput.value = ""; transferPayInput.value = ""; cardPayInput.value = ""; customerDebtNotice.innerText = "";
+        renderCart();
+        await loadAppData();
+      }).catch(err => alert("Checkout error: " + err.message));
     }
 
-    async function saveStock(btn) {
-      await runWithLock(btn, async () => {
-        await api("saveStock", {
+    async function handleStockSave(e, form) {
+      e.preventDefault();
+      await runWithLock(saveStockBtn, async () => {
+        const msg = await api("saveStock", {
           tenantId: session.tenantId,
           role: session.user.role,
-          code: stCode.value.trim(),
-          name: stName.value.trim(),
-          purchasePrice: Number(stCost.value) || 0,
-          sellingPrice: Number(stPrice.value) || 0,
-          quantity: Number(stQty.value) || 0
+          code: stockCode.value.trim(),
+          name: stockName.value.trim(),
+          purchasePrice: Number(stockPurchasePrice.value) || 0,
+          sellingPrice: Number(stockPrice.value) || 0,
+          quantity: Number(stockQty.value) || 0
         });
-        alert("Stock saved.");
-        await refreshData();
+        alert(typeof msg === "string" ? msg : "Stock saved.");
+        form.reset();
+        await loadAppData();
+      }).catch(err => alert("Stock error: " + err.message));
+    }
+
+    function lookupStockCode() {
+      const q = stockCode.value.trim().toLowerCase();
+      stockCodeList.innerHTML = "";
+      if (!q || !appData?.inventory) return;
+      appData.inventory.filter(i => String(i.code).toLowerCase().includes(q) || String(i.itemname).toLowerCase().includes(q))
+        .slice(0, 15).forEach(i => {
+          const opt = document.createElement("option");
+          opt.value = i.code; opt.textContent = `${i.code} - ${i.itemname}`;
+          stockCodeList.appendChild(opt);
+        });
+      const exact = appData.inventory.find(i => String(i.code).toLowerCase() === q || String(i.itemname).toLowerCase() === q);
+      if (exact) {
+        stockCode.value = exact.code; stockName.value = exact.itemname;
+        stockPurchasePrice.value = exact.purchaseprice || ""; stockPrice.value = exact.sellingprice || "";
+      }
+    }
+
+    function renderStockList() {
+      if (!appData?.inventory) return;
+      const q = (inventorySearch.value || "").toLowerCase().trim();
+      const rows = appData.inventory.filter(i => String(i.itemname).toLowerCase().includes(q) || String(i.code).toLowerCase().includes(q));
+      stockListContainer.innerHTML = rows.map(i => {
+        const cls = getStockColorClass(i.quantity);
+        const label = i.quantity <= 0 ? "OUT OF STOCK (0)" : (i.quantity <= 2 ? `LOW STOCK (${i.quantity})` : `Qty: ${i.quantity}`);
+        return `<div class="list-item"><div><b>${i.itemname}</b><br><small>Code: ${i.code} | Cost: ₦${i.purchaseprice} | Sell: ₦${i.sellingprice}</small></div><div style="text-align:right;"><b class="${cls}">${label}</b><br><small>Total Cost: ₦${Number(i.totalcostvalue || 0).toLocaleString()}</small></div></div>`;
+      }).join("") || '<div class="loading">No stock items.</div>';
+    }
+
+    function renderReceiptLookup() {
+      const q = (receiptSearchInput.value || "").toLowerCase().trim();
+      const qPhone = normalizePhone(q);
+      const matches = (appData?.sales || []).filter(s => {
+        const p = parseReceipt(s);
+        return String(p.customerName).toLowerCase().includes(q) || String(p.invoiceId).toLowerCase().includes(q) || (qPhone && normalizePhone(p.phone).includes(qPhone));
       });
+      if (!matches.length) { receiptAutocompleteList.style.display = "none"; return; }
+      receiptAutocompleteList.innerHTML = matches.slice().reverse().slice(0, 20).map(s => {
+        const p = parseReceipt(s);
+        return `<div class="autocomplete-item" onclick="openReceiptById('${p.invoiceId}')"><b>${p.invoiceId}</b> - ${p.customerName} (${p.phone})<br><small>Total: ₦${Number(p.saleTotal).toLocaleString()}</small></div>`;
+      }).join("");
+      receiptAutocompleteList.style.display = "block";
     }
 
-    function renderDebtorsAndPayments() {
-      const debtors = (appData.customers || []).filter(c => c.balance > 0);
-      debtorsList.innerHTML = debtors.map(d =>
-        `<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #e2e8f0;">
-          <span><b>${d.customername}</b> (${d.phone}) — ₦${d.balance.toLocaleString()}</span>
-          <button type="button" style="width:auto;margin:0;padding:6px 10px;" onclick="recordDebtPayment(this, '${d.phone}', ${d.balance})">Record Pay</button>
-        </div>`
-      ).join("") || "<p>No debtors.</p>";
-
-      debtPaymentsBody.innerHTML = (appData.debtPayments || []).slice().reverse().map(p =>
-        `<tr><td>${p.date}</td><td>${p.customerName}</td><td>₦${Number(p.amountPaid).toLocaleString()}</td><td>₦${Number(p.remainingDebt).toLocaleString()}</td></tr>`
-      ).join("");
+    function openReceiptById(invId) {
+      receiptAutocompleteList.style.display = "none";
+      const sale = (appData.sales || []).find(s => parseReceipt(s).invoiceId === invId);
+      if (sale) processAndShowReceiptModal(sale);
     }
 
-    async function recordDebtPayment(btn, phone, maxBal) {
+    function parseReceipt(s) {
+      return {
+        invoiceId: s.invoiceId || s.invoiceid || "N/A",
+        date: s.date || new Date().toISOString(),
+        customerName: s.customerName || s.customername || "Walk-in Customer",
+        phone: s.phone || "N/A",
+        saleTotal: Number(s.saleTotal ?? s.saletotal ?? 0),
+        prevDebt: Number(s.prevDebt ?? s.prevdebt ?? 0),
+        grandTotal: Number(s.grandTotal ?? s.grandtotal ?? 0),
+        amountPaid: Number(s.amountPaid ?? s.amountpaid ?? 0),
+        balanceDebt: Number(s.balanceDebt ?? s.balancedebt ?? 0),
+        items: Array.isArray(s.items) ? s.items : []
+      };
+    }
+
+    function processAndShowReceiptModal(raw) {
+      const r = parseReceipt(raw);
+      currentReceiptObj = r;
+      const itemsHtml = (r.items || []).map(i => `<tr><td><b>${i.name}</b></td><td style="text-align:center;">${i.qty}</td><td style="text-align:right;">₦${i.price}</td><td style="text-align:right;"><b>₦${i.total}</b></td></tr>`).join("");
+      receiptRenderContainer.innerHTML = `
+        <div style="text-align:center;"><h3>${session.businessName || "AL-HAQQ BOOKS & STATIONERY STORE"}</h3><p style="font-size:12px;">Sales Payment Receipt</p></div>
+        <hr style="border-top:1px dashed #000; margin:5px 0;">
+        <p style="font-size:12px;"><b>Invoice:</b> ${r.invoiceId}</p>
+        <p style="font-size:12px;"><b>Date:</b> ${r.date}</p>
+        <p style="font-size:12px;"><b>Customer:</b> ${r.customerName} (${r.phone})</p>
+        <hr style="border-top:1px dashed #000; margin:5px 0;">
+        <table style="width:100%; font-size:11px;"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${itemsHtml}</tbody></table>
+        <hr style="border-top:1px dashed #000; margin:5px 0;">
+        <p style="font-size:12px;">Sale Total: ₦${r.saleTotal}</p>
+        <p style="font-size:12px;">Prev Debt: ₦${r.prevDebt}</p>
+        <p style="font-size:13px; font-weight:bold;">Grand Total: ₦${r.grandTotal}</p>
+        <p style="font-size:12px;">Paid: ₦${r.amountPaid}</p>
+        <p style="font-size:13px; font-weight:bold; color:#dc2626;">Remaining Debt: ₦${r.balanceDebt}</p>
+      `;
+      receiptImageContainer.innerHTML = '<div class="loading">Generating Receipt Image...</div>';
+      receiptModal.style.display = "flex";
+      setTimeout(() => {
+        html2canvas(receiptRenderContainer, { scale: 2 }).then(canvas => {
+          receiptImageContainer.innerHTML = `<img src="${canvas.toDataURL("image/png")}" style="max-width:100%; border:1px solid #ccc; border-radius:6px;">`;
+        });
+      }, 250);
+    }
+
+    async function downloadAndSendWhatsAppReceipt(elId, sale, btn) {
       await runWithLock(btn, async () => {
-        const amt = Number(prompt(`Enter payment amount (Balance: ₦${maxBal}):`, maxBal));
-        if (!amt || amt <= 0) return;
-        const res = await api("payDebt", {
-          tenantId: session.tenantId,
-          phone,
-          amount: amt,
-          recordedBy: session.user.username
-        });
-        alert(`Recorded! Remaining debt: ₦${Number(res.newBalance).toLocaleString()}`);
-        await refreshData();
+        const r = sale || currentReceiptObj;
+        if (!r) return alert("No receipt found.");
+        const canvas = await html2canvas(document.getElementById(elId), { scale: 2 });
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = `Receipt_${r.invoiceId}.png`;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        let digits = String(r.phone || "").replace(/[^0-9]/g, "");
+        if (digits.startsWith("0")) digits = "234" + digits.slice(1);
+        const msg = encodeURIComponent(`*${session.businessName || "AL-HAQQ POS"}*\nInvoice: ${r.invoiceId}\nCustomer: ${r.customerName}\nTotal: ₦${Number(r.saleTotal).toLocaleString()}\nBalance Debt: ₦${Number(r.balanceDebt).toLocaleString()}`);
+        window.open(digits.length >= 10 ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`, "_blank");
       });
+    }
+
+    function closeReceiptModal() { receiptModal.style.display = "none"; }
+
+    function toggleStockCostDisplay(checked) {
+      costValueContainer.style.display = checked ? "block" : "none";
+      if (!checked) return;
+      const total = (appData?.inventory || []).reduce((s, i) => s + (Number(i.purchaseprice || 0) * Number(i.quantity || 0)), 0);
+      totalStockCost.innerText = total.toLocaleString("en-NG", { minimumFractionDigits: 2 });
+    }
+
+    function renderDailyReport() {
+      if (!appData) return;
+      repTotalDebt.innerText = "₦" + Number(appData.stats?.totalDebt || 0).toLocaleString();
+      const sel = dailyReportDate.value || new Date().toISOString().split("T")[0];
+      let salesSum = 0, cashSum = 0, transSum = 0, cardSum = 0;
+      const rows = (appData.sales || []).filter(s => String(s.date || "").slice(0, 10) === sel);
+      rows.forEach(s => {
+        const p = parseReceipt(s);
+        salesSum += p.saleTotal;
+        cashSum += Number(s.cashpaid || 0);
+        transSum += Number(s.transferpaid || 0);
+        cardSum += Number(s.cardpaid || 0);
+      });
+      repDailySales.innerText = "₦" + salesSum.toLocaleString();
+      repCashPay.innerText = "₦" + cashSum.toLocaleString();
+      repTransferPay.innerText = "₦" + transSum.toLocaleString();
+      repCardPay.innerText = "₦" + cardSum.toLocaleString();
+      salesListContainer.innerHTML = rows.length ? `<table class="cart-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Action</th></tr></thead><tbody>${rows.map(s => {
+        const p = parseReceipt(s);
+        return `<tr><td>${p.invoiceId}</td><td>${p.customerName}</td><td>₦${p.saleTotal.toLocaleString()}</td><td><button type="button" class="small" onclick="openReceiptById('${p.invoiceId}')">Receipt</button></td></tr>`;
+      }).join("")}</tbody></table>` : '<div class="loading">No sales for selected date.</div>';
+    }
+
+    function renderDebtors() {
+      const debtors = (appData?.customers || []).filter(c => Number(c.balance || 0) > 0);
+      debtorsListContainer.innerHTML = debtors.map(d =>
+        `<div class="list-item"><div><b>${d.customername}</b><br><small>Phone: ${d.phone}</small></div><div style="text-align:right;"><div style="color:var(--danger);font-weight:bold;">₦${Number(d.balance).toLocaleString()}</div><button type="button" class="small" onclick="openPayDebtModal('${d.phone}','${d.customername}',${d.balance})">Pay Debt</button></div></div>`
+      ).join("") || '<div class="loading">No debtors.</div>';
+    }
+
+    function openPayDebtModal(phone, name, debt) {
+      modalCustPhone.value = phone; modalCustName.innerText = name;
+      modalCustDebt.innerText = "Current Debt: ₦" + Number(debt).toLocaleString();
+      debtPayAmount.value = debt; payDebtModal.style.display = "flex";
+    }
+    function closeDebtModal() { payDebtModal.style.display = "none"; }
+
+    async function submitDebtPayment(btn) {
+      await runWithLock(btn, async () => {
+        const amt = Number(debtPayAmount.value);
+        if (!amt || amt <= 0) return alert("Enter valid amount.");
+        const res = await api("payDebt", { tenantId: session.tenantId, phone: modalCustPhone.value, amount: amt, recordedBy: session.user.username });
+        alert("Payment recorded! Remaining: ₦" + Number(res.newBalance).toLocaleString());
+        closeDebtModal();
+        await loadAppData();
+      }).catch(err => alert("Debt error: " + err.message));
+    }
+
+    function initDailySummaryTab() {
+      if (!summaryDate.value) summaryDate.value = new Date().toISOString().split("T")[0];
+      loadSummaryForDate(summaryDate.value);
+      if (!itemPerfStartDate.value) itemPerfStartDate.value = new Date().toISOString().split("T")[0];
+      if (!itemPerfEndDate.value) itemPerfEndDate.value = new Date().toISOString().split("T")[0];
+      fetchItemSalesPerformance();
+    }
+
+    function onSummaryDateChange() { loadSummaryForDate(summaryDate.value); }
+
+    function loadSummaryForDate(targetDate) {
+      if (!appData) return;
+      const stockVal = (appData.inventory || []).reduce((s, i) => s + Number(i.purchaseprice || 0) * Number(i.quantity || 0), 0);
+      const debtVal = (appData.customers || []).reduce((s, c) => s + Number(c.balance || 0), 0);
+      const existing = (appData.dailySummaries || []).find(s => String(s.date || "").slice(0, 10) === targetDate);
+      openStock.value = existing ? existing.openStock : stockVal;
+      closeStock.value = existing ? existing.closeStock : stockVal;
+      openCash.value = existing ? existing.openCash : 0;
+      closeCash.value = existing ? existing.closeCash : 0;
+      openDebtors.value = existing ? existing.openDebtors : debtVal;
+      closeDebtors.value = existing ? existing.closeDebtors : debtVal;
+      calculateDailyProfitLoss();
+    }
+
+    function calculateDailyProfitLoss() {
+      const openTot = (Number(openStock.value) || 0) + (Number(openCash.value) || 0) + (Number(openDebtors.value) || 0);
+      const closeTot = (Number(closeStock.value) || 0) + (Number(closeCash.value) || 0) + (Number(closeDebtors.value) || 0);
+      calculatedOpenValue.value = "₦" + openTot.toLocaleString("en-NG", { minimumFractionDigits: 2 });
+      calculatedCloseValue.value = "₦" + closeTot.toLocaleString("en-NG", { minimumFractionDigits: 2 });
+      const pl = closeTot - openTot;
+      calculatedProfitLoss.value = (pl >= 0 ? "+" : "") + "₦" + pl.toLocaleString("en-NG", { minimumFractionDigits: 2 });
+      calculatedProfitLoss.style.color = pl >= 0 ? "var(--success)" : "var(--danger)";
+      return pl;
+    }
+
+    async function handleSummarySave(btn) {
+      await runWithLock(btn, async () => {
+        const openTot = (Number(openStock.value) || 0) + (Number(openCash.value) || 0) + (Number(openDebtors.value) || 0);
+        const closeTot = (Number(closeStock.value) || 0) + (Number(closeCash.value) || 0) + (Number(closeDebtors.value) || 0);
+        const res = await api("saveDailySummary", {
+          tenantId: session.tenantId, role: session.user.role, date: summaryDate.value,
+          openStock: openStock.value, closeStock: closeStock.value, openCash: openCash.value, closeCash: closeCash.value,
+          openDebtors: openDebtors.value, closeDebtors: closeDebtors.value, totalOpenValue: openTot, totalCloseValue: closeTot,
+          profitLoss: calculateDailyProfitLoss()
+        });
+        alert(res.message || "Daily summary saved.");
+        await loadAppData();
+      }).catch(err => alert("Summary error: " + err.message));
+    }
+
+    function renderRangeSummaryTable() {
+      const s = rangeStartDate.value, e = rangeEndDate.value;
+      if (!s || !e || !appData?.dailySummaries) return;
+      const rows = appData.dailySummaries.filter(r => { const d = String(r.date || "").slice(0, 10); return d >= s && d <= e; });
+      rangeSummaryContainer.innerHTML = rows.length ? `<table class="cart-table"><thead><tr><th>Date</th><th>Open</th><th>Close</th><th>P/L</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.date}</td><td>₦${Number(r.totalOpenValue).toLocaleString()}</td><td>₦${Number(r.totalCloseValue).toLocaleString()}</td><td>₦${Number(r.profitLoss).toLocaleString()}</td></tr>`).join("")}</tbody></table>` : '<div class="loading">No records in range.</div>';
+    }
+
+    async function fetchItemSalesPerformance() {
+      if (!session || !itemPerfStartDate.value || !itemPerfEndDate.value) return;
+      try {
+        const items = await api("itemSalesRange", { tenantId: session.tenantId, role: session.user.role, startDate: itemPerfStartDate.value, endDate: itemPerfEndDate.value });
+        itemSalesPerfContainer.innerHTML = items.length ? `<table class="cart-table"><thead><tr><th>Item</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>${items.map(i => `<tr><td>${i.name}</td><td>${i.totalQty}</td><td>₦${Number(i.totalRevenue).toLocaleString()}</td></tr>`).join("")}</tbody></table>` : '<div class="loading">No item sales in range.</div>';
+      } catch (e) { itemSalesPerfContainer.innerHTML = `<div class="loading">${e.message}</div>`; }
     }
 
     async function createUser(btn) {
       await runWithLock(btn, async () => {
-        const res = await api("addUser", {
-          tenantId: session.tenantId,
-          role: session.user.role,
-          username: newUserName.value.trim(),
-          phone: newUserPhone.value.trim(),
-          pin: (newUserPin.value || "1234").trim(),
-          newRole: newUserRole.value
-        });
+        const res = await api("addUser", { tenantId: session.tenantId, role: session.user.role, username: newUserName.value.trim(), phone: newUserPhone.value.trim(), pin: (newUserPin.value || "1234").trim(), newRole: newUserRole.value });
         alert(res.message);
-      });
+      }).catch(err => alert("Add user error: " + err.message));
     }
 
-    async function connectBluetoothPrinter(btn) {
+    async function changeMyPin(btn) {
       await runWithLock(btn, async () => {
-        if (!navigator.bluetooth) return alert("Web Bluetooth not supported here. Use browser print.");
-        bluetoothDevice = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
-        });
-        const server = await bluetoothDevice.gatt.connect();
-        const service = await server.getPrimaryService("000018f0-0000-1000-8000-00805f9b34fb");
-        const chars = await service.getCharacteristics();
-        printerCharacteristic = chars[0];
-        alert("Connected to Mini POS printer: " + bluetoothDevice.name);
+        const res = await api("changePin", { tenantId: session.tenantId, phone: session.user.phone, oldPin: oldPinInput.value.trim(), newPin: newPinInput.value.trim() });
+        oldPinInput.value = ""; newPinInput.value = "";
+        alert(res.message);
+      }).catch(err => alert("PIN error: " + err.message));
+    }
+
+    function printHtml(title, bodyHtml, btn) {
+      runWithLock(btn, async () => {
+        printableArea.innerHTML = `<h2 style="text-align:center;">${title}</h2>${bodyHtml}`;
+        window.print();
       });
     }
-
-    function buildReceiptText(r) {
-      return [
-        (session.businessName || "AL-HAQQ INVENTORY APP").toUpperCase(),
-        "AL-HAQQ INVENTORY APP",
-        `Served by: ${session.user.username}`,
-        `Invoice: ${r.invoiceId}`,
-        `Date: ${r.date}`,
-        `Customer: ${r.customerName} (${r.phone})`,
-        "--------------------------------",
-        ...(r.items || []).map(i => `${i.name} x${i.qty} = N${i.total}`),
-        "--------------------------------",
-        `Sale Total: N${r.saleTotal}`,
-        `Prev Debt:  N${r.prevDebt}`,
-        `Grand Tot:  N${r.grandTotal}`,
-        `Paid:       N${r.amountPaid}`,
-        `Balance:    N${r.balanceDebt}`,
-        "Thank you!",
-        "\n\n"
-      ].join("\n");
+    function printStockList(btn) {
+      const rows = (appData?.inventory || []).map(i => `<tr><td>${i.code}</td><td>${i.itemname}</td><td>₦${i.sellingprice}</td><td>${i.quantity}</td></tr>`).join("");
+      printHtml("STOCK INVENTORY REPORT", `<table border="1" style="width:100%;border-collapse:collapse;"><thead><tr><th>Code</th><th>Name</th><th>Price</th><th>Qty</th></tr></thead><tbody>${rows}</tbody></table>`, btn);
     }
-
-    async function printReceiptText(text) {
-      if (printerCharacteristic) {
-        const encoder = new TextEncoder();
-        await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x40]));
-        const bytes = encoder.encode(text.replace(/₦/g, "N"));
-        for (let i = 0; i < bytes.length; i += 180) {
-          await printerCharacteristic.writeValue(bytes.slice(i, i + 180));
-        }
-        return;
-      }
-      const w = window.open("", "_blank", "width=320,height=500");
-      if (w) {
-        w.document.write(`<pre style="font-family:monospace;font-size:12px;">${text}</pre>`);
-        w.print();
-      }
+    function printDebtorsList(btn) {
+      const rows = (appData?.customers || []).filter(c => Number(c.balance) > 0).map(d => `<tr><td>${d.customername}</td><td>${d.phone}</td><td>₦${d.balance}</td></tr>`).join("");
+      printHtml("CUSTOMER DEBTORS LIST", `<table border="1" style="width:100%;border-collapse:collapse;"><thead><tr><th>Name</th><th>Phone</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table>`, btn);
     }
-
-    async function printLastReceipt(btn) {
-      await runWithLock(btn, async () => {
-        if (!lastReceipt) return alert("No receipt yet.");
-        await printReceiptText(buildReceiptText(lastReceipt));
-      });
-    }
+    function printDailySummary(btn) { printHtml("DAILY SALES SUMMARY", salesListContainer.innerHTML, btn); }
+    function printRangeSummaryReport(btn) { printHtml("RANGE SUMMARY REPORT", rangeSummaryContainer.innerHTML, btn); }
+    function printItemSalesPerformance(btn) { printHtml("ITEM SALES PERFORMANCE", itemSalesPerfContainer.innerHTML, btn); }
 
     bootSession();
   </script>
