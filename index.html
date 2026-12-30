@@ -430,7 +430,13 @@
             <li><b>PDF Reports:</b> Use the red <b>PDF</b> button in Stock, Reports, Debtors, and Summary to download formatted PDFs.</li>
           </ol>
         </div>
-                <div class="card">
+        <div class="card">
+          <h2>🌟 Customer Ratings</h2>
+          <div id="ratingsSummary" style="font-weight:600; margin:0.4rem 0;">Loading ratings...</div>
+          <div id="ratingsList"></div>
+        </div>
+        
+        <div class="card">
           <h2>⭐ Rate This App</h2>
           <div class="form-group">
             <label>Rating</label>
@@ -918,6 +924,19 @@
         appRatingComment.value = "";
         alert(res.message);
       }).catch(err => alert(err.message));
+    }
+    async function loadAppRatings() {
+      try {
+        const res = await api("getRatings");
+        ratingsSummary.textContent = res.count
+          ? `⭐ ${res.average} / 5 (${res.count} rating${res.count > 1 ? "s" : ""})`
+          : "No ratings yet.";
+        ratingsList.innerHTML = res.items.map(r =>
+          `<div class="list-item"><div><b>${"⭐".repeat(r.stars)}</b> — ${r.username}<br><small>${r.comment || "No comment"}</small></div><small>${r.date}</small></div>`
+        ).join("");
+      } catch (e) {
+        ratingsSummary.textContent = "Could not load ratings.";
+      }
     }
 
 
