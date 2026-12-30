@@ -171,13 +171,13 @@
         <div class="form-group"><label>Business Name</label><input id="regBusiness" placeholder="AL-HAQQ INVENTORY APP" required></div>
         <div class="form-group"><label>Owner / Admin Name</label><input id="regOwner" placeholder="Full Name" required></div>
         <div class="form-group"><label>Phone Number</label><input id="regPhone" placeholder="08012345678" required></div>
-        <div class="form-group"><label>Email (for Username / ID / PIN Recovery)</label><input id="regEmail" type="email" placeholder="owner@example.com" required></div>
+        <div class="form-group"><label>Email </label><input id="regEmail" type="email" placeholder="owner@example.com" required></div>
         <div class="form-group"><label>Set 4-digit PIN</label><input id="regPin" type="password" placeholder="1234"></div>
         <button type="button" onclick="registerBusiness(this)">Register &amp; Start Free</button>
       </div>
       <div id="loginForm" class="hidden">
         <div class="form-group"><label>Workspace / Tenant ID</label><input id="loginTenantId" placeholder="TNT-XXXXXXXX"></div>
-        <div class="form-group"><label>Phone Number</label><input id="loginPhone" placeholder="08063094940"></div>
+        <div class="form-group"><label>Phone Number</label><input id="loginPhone" placeholder="08012345678"></div>
         <div class="form-group"><label>PIN</label><input id="loginPin" type="password" placeholder="PIN"></div>
         <button type="button" onclick="loginStaff(this)">Sign In</button>
         <div class="recovery-box">
@@ -268,11 +268,12 @@
             <small id="stockQuotaText" style="color:var(--text-light);font-weight:600;"></small>
           </div>
           <form id="stockForm" onsubmit="handleStockSave(event, this)">
-            <div class="form-group">
-              <label>Item Code / Barcode</label>
-              <input type="text" id="stockCode" list="stockCodeList" required oninput="lookupStockCode()" autocomplete="off">
-              <datalist id="stockCodeList"></datalist>
+                        <div class="form-group">
+              <label>Item Code or Name (Search to Restock)</label>
+              <input type="text" id="stockCode" required placeholder="Type any letter of code or name..." oninput="lookupStockCode()" onfocus="lookupStockCode()" autocomplete="off">
+              <div id="stockAutocompleteList" class="autocomplete-results"></div>
             </div>
+
             <div class="form-group"><label>Item Name</label><input type="text" id="stockName" required></div>
             <div class="form-row-2col">
               <div class="form-group"><label>Purchase Price (₦)</label><input type="number" id="stockPurchasePrice" placeholder="0"></div>
@@ -429,6 +430,22 @@
             <li><b>PDF Reports:</b> Use the red <b>PDF</b> button in Stock, Reports, Debtors, and Summary to download formatted PDFs.</li>
           </ol>
         </div>
+                <div class="card">
+          <h2>⭐ Rate This App</h2>
+          <div class="form-group">
+            <label>Rating</label>
+            <select id="appRatingStars">
+              <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+              <option value="4">⭐⭐⭐⭐ (4 - Good)</option>
+              <option value="3">⭐⭐⭐ (3 - Fair)</option>
+              <option value="2">⭐⭐ (2 - Needs Work)</option>
+              <option value="1">⭐ (1 - Poor)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Comment (optional)</label><input id="appRatingComment" placeholder="Share feedback..."></div>
+          <button type="button" onclick="submitAppRating(this)">Submit Rating</button>
+        </div>
+
         <div class="card">
           <h2>📞 Support &amp; Contact</h2>
           <p style="font-size:0.9rem; margin:0.5rem 0;"><b>Email:</b> alhaqqbooks@gmail.com</p>
@@ -809,11 +826,100 @@
       });
     }
 
-    function lookupStockCode() {
+        function lookupStockCode() {
       const q = stockCode.value.trim().toLowerCase();
-      const exact = (appData?.inventory || []).find(i => String(i.code).toLowerCase() === q);
-      if (exact) { stockName.value = exact.itemname; stockPurchasePrice.value = exact.purchaseprice || ""; stockPrice.value = exact.sellingprice || ""; }
+      if (!q || !appData?.inventory) { stockAutocompleteList.style.display = "none"; return; }
+      const matches = appData.inventory.filter(i =>
+        String(i.code).toLowerCase().includes(q) || String(i.itemname).toLowerCase().includes(q)
+      );
+      stockAutocompleteList.innerHTML = matches.length ? matches.slice(0, 20).map(i =>
+        `<div class="autocomplete-item" onclick="selectStockForRestock('${String(i.code).replace(/'/g,"\\'")}','${String(i.itemname).replace(/'/g,"\\'")}',${i.purchaseprice||0},${i.sellingprice||0})"><b>${i.itemname}</b> <small>(Code: ${i.code} • Qty: ${i.quantity})</small></div>`
+      ).join("") : '<div class="autocomplete-item">No matching item (will create new code on save)</div>';
+      stockAutocompleteList.style.display = "block";
     }
+    function selectStockForRestock(code, name, pPrice, sPrice) {
+      stockCode.value = code; stockName.value = name;
+      stockPurchasePrice.value = pPrice || ""; stockPrice.value = sPrice || "";
+      stockAutocompleteList.style.display = "none";
+    }
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#stockCode") && !e.target.closest("#stockAutocompleteList")) stockAutocompleteList.style.display = "none";
+      if (!e.target.closest("#receiptSearchInput") && !e.target.closest("#receiptAutocompleteList")) receiptAutocompleteList.style.display = "none";
+    });
+
+    function getAllReceipts() {
+      const salesReceipts = (appData?.sales || []).map(s => ({ kind: "sale", rec: parseReceipt(s) }));
+      const debtReceipts = (appData?.debtPayments || []).map(d => ({
+        kind: "debt",
+        rec: {
+          invoiceId: d.receiptId,
+          date: d.date,
+          customerName: d.customerName,
+          phone: d.phone,
+          summary: "Debt Payment Receipt",
+          saleTotal: Number(d.amountPaid || 0),
+          prevDebt: Number(d.previousDebt || 0),
+          grandTotal: Number(d.previousDebt || 0),
+          amountPaid: Number(d.amountPaid || 0),
+          balanceDebt: Number(d.remainingDebt || 0),
+          items: [{ name: "Debt Repayment", qty: 1, total: Number(d.amountPaid || 0) }]
+        }
+      }));
+      return [...salesReceipts, ...debtReceipts];
+    }
+
+    function renderReceiptLookup() {
+      const q = (receiptSearchInput.value || "").toLowerCase().trim();
+      if (!q) { receiptAutocompleteList.style.display = "none"; return; }
+      const matches = getAllReceipts().filter(({ rec }) =>
+        String(rec.customerName).toLowerCase().includes(q) ||
+        String(rec.invoiceId).toLowerCase().includes(q) ||
+        String(rec.phone).includes(q)
+      );
+      receiptAutocompleteList.innerHTML = matches.slice().reverse().slice(0, 20).map(({ kind, rec }) =>
+        `<div class="autocomplete-item" onclick="openReceiptById('${rec.invoiceId}')"><b>${rec.invoiceId}</b> [${kind === "debt" ? "DEBT PAY" : "SALE"}] - ${rec.customerName} (₦${rec.amountPaid.toLocaleString()})</div>`
+      ).join("");
+      receiptAutocompleteList.style.display = matches.length ? "block" : "none";
+    }
+
+    function openReceiptById(invId) {
+      receiptAutocompleteList.style.display = "none";
+      const found = getAllReceipts().find(({ rec }) => rec.invoiceId === invId);
+      if (found) processAndShowReceiptModal(found.rec);
+    }
+
+    async function fetchItemSalesPerformance() {
+      if (!session || !itemPerfStartDate.value || !itemPerfEndDate.value) return;
+      try {
+        lastItemPerfRows = await api("itemSalesRange", { tenantId: session.tenantId, role: session.user.role, startDate: itemPerfStartDate.value, endDate: itemPerfEndDate.value });
+        itemSalesPerfContainer.innerHTML = lastItemPerfRows.length
+          ? `<table class="cart-table"><thead><tr><th>Item</th><th>Open</th><th>Sold</th><th>Left</th><th>Revenue</th></tr></thead><tbody>${lastItemPerfRows.map(i => `<tr><td>${i.name}</td><td>${i.openingQty}</td><td>${i.soldQty}</td><td>${i.qtyLeft}</td><td>₦${Number(i.totalRevenue).toLocaleString()}</td></tr>`).join("")}</tbody></table>`
+          : '<div class="loading">No item sales.</div>';
+      } catch (e) { itemSalesPerfContainer.innerHTML = `<div class="loading">${e.message}</div>`; }
+    }
+
+    function downloadItemSalesPdf() {
+      exportTablePdf(
+        "item_sales.pdf",
+        "Item Sales Performance",
+        ["Item", "Opening Qty", "Sold Qty", "Qty Left", "Revenue"],
+        lastItemPerfRows.map(i => [i.name, i.openingQty, i.soldQty, i.qtyLeft, i.totalRevenue])
+      );
+    }
+
+    async function submitAppRating(btn) {
+      await runWithLock(btn, async () => {
+        const res = await api("rateApp", {
+          tenantId: session?.tenantId || "",
+          username: session?.user?.username || "",
+          stars: Number(appRatingStars.value),
+          comment: appRatingComment.value.trim()
+        });
+        appRatingComment.value = "";
+        alert(res.message);
+      }).catch(err => alert(err.message));
+    }
+
 
     function renderStockList() {
       const q = (inventorySearch.value || "").toLowerCase().trim();
@@ -840,25 +946,9 @@
       };
     }
 
-    function renderReceiptLookup() {
-      const q = (receiptSearchInput.value || "").toLowerCase().trim();
-      if (!q) { receiptAutocompleteList.style.display = "none"; return; }
-      const matches = (appData?.sales || []).filter(s => {
-        const p = parseReceipt(s);
-        return String(p.customerName).toLowerCase().includes(q) || String(p.invoiceId).toLowerCase().includes(q) || String(p.phone).includes(q);
-      });
-      receiptAutocompleteList.innerHTML = matches.slice().reverse().slice(0, 15).map(s => {
-        const p = parseReceipt(s);
-        return `<div class="autocomplete-item" onclick="openReceiptById('${p.invoiceId}')"><b>${p.invoiceId}</b> - ${p.customerName} (₦${p.saleTotal.toLocaleString()})</div>`;
-      }).join("");
-      receiptAutocompleteList.style.display = matches.length ? "block" : "none";
-    }
+    
 
-    function openReceiptById(invId) {
-      receiptAutocompleteList.style.display = "none";
-      const sale = (appData.sales || []).find(s => parseReceipt(s).invoiceId === invId);
-      if (sale) processAndShowReceiptModal(sale);
-    }
+    
 
     function applyThermalPaperSize() {
       const size = thermalPaperSize.value;
@@ -994,14 +1084,7 @@
       rangeSummaryContainer.innerHTML = rows.length ? `<table class="cart-table"><thead><tr><th>Date</th><th>Open</th><th>Close</th><th>P/L</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.date}</td><td>₦${Number(r.totalOpenValue).toLocaleString()}</td><td>₦${Number(r.totalCloseValue).toLocaleString()}</td><td>₦${Number(r.profitLoss).toLocaleString()}</td></tr>`).join("")}</tbody></table>` : '<div class="loading">No records.</div>';
     }
     let lastItemPerfRows = [];
-    async function fetchItemSalesPerformance() {
-      if (!session || !itemPerfStartDate.value || !itemPerfEndDate.value) return;
-      try {
-        lastItemPerfRows = await api("itemSalesRange", { tenantId: session.tenantId, role: session.user.role, startDate: itemPerfStartDate.value, endDate: itemPerfEndDate.value });
-        itemSalesPerfContainer.innerHTML = lastItemPerfRows.length ? `<table class="cart-table"><thead><tr><th>Item</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>${lastItemPerfRows.map(i => `<tr><td>${i.name}</td><td>${i.totalQty}</td><td>₦${Number(i.totalRevenue).toLocaleString()}</td></tr>`).join("")}</tbody></table>` : '<div class="loading">No item sales.</div>';
-      } catch (e) { itemSalesPerfContainer.innerHTML = `<div class="loading">${e.message}</div>`; }
-    }
-
+    
     async function createUser(btn) {
       const role = newUserRole.value;
       const c = appData?.counts || { admins: 0, users: 0 };
@@ -1047,9 +1130,7 @@
     function downloadRangeSummaryPdf() {
       exportTablePdf("range_summary.pdf", "Range Summary Report", ["Date", "Open", "Close", "P/L"], (appData?.dailySummaries || []).map(r => [r.date, r.totalOpenValue, r.totalCloseValue, r.profitLoss]));
     }
-    function downloadItemSalesPdf() {
-      exportTablePdf("item_sales.pdf", "Item Sales Performance", ["Item", "Qty", "Revenue"], lastItemPerfRows.map(i => [i.name, i.totalQty, i.totalRevenue]));
-    }
+    
 
     function printHtml(title, bodyHtml) { printableArea.className = ""; printableArea.innerHTML = `<h2>${title}</h2>${bodyHtml}`; window.print(); }
     function printStockList() { printHtml("STOCK REPORT", stockListContainer.innerHTML); }
