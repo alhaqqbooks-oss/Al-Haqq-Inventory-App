@@ -26,10 +26,11 @@
       font-size: 1.05rem; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
     .refresh-btn {
       background: rgba(255,255,255,0.2); border: 1px solid white; color: white;
       padding: 0.35rem 0.65rem; font-size: 0.75rem; border-radius: 6px; cursor: pointer; width: auto;
+      white-space: nowrap;
     }
     .container { padding: 1rem; max-width: 720px; margin: 0 auto; }
     .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 1rem; }
@@ -80,7 +81,7 @@
     .stat-card { background: var(--card); padding: 1rem; border-radius: 12px; border: 1px solid var(--border); }
     .stat-card h3 { font-size: 0.8rem; color: var(--text-light); }
     .stat-card p { font-size: 1.1rem; font-weight: 700; color: var(--primary-dark); margin-top: 0.2rem; }
-    .list-item { background: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 8px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+    .list-item { background: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 8px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; gap: 8px; }
     .loading { text-align: center; padding: 1.5rem; color: var(--text-light); }
     .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
     .modal-content { background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 450px; max-height: 90vh; overflow-y: auto; }
@@ -88,7 +89,7 @@
     .qty-out { color: var(--danger); font-weight: bold; }
     .qty-low { color: var(--warning); font-weight: bold; }
     .qty-normal { color: var(--success); font-weight: bold; }
-    .help-note { font-size: 0.8rem; color: var(--text-light); background: #f1f5f9; padding: 0.7rem; border-radius: 8px; margin-top: 0.75rem; line-height: 1.45; }
+    .recovery-box { margin-top: 1rem; padding: 0.9rem; border-radius: 8px; background: #f1f5f9; border: 1px solid var(--border); }
     #receiptRenderContainer { position: absolute; left: -9999px; top: -9999px; width: 320px; background: #ffffff; padding: 15px; border: 1px solid #ccc; font-family: monospace; color: #000; }
     @media print {
       body * { visibility: hidden; }
@@ -103,19 +104,14 @@
 </head>
 <body>
   <header>
-    <div>
+    <div style="min-width:0;">
       <div id="headerTitle">AL-HAQQ INVENTORY APP</div>
       <small id="headerMeta" style="font-size:0.72rem; opacity:0.9;">Not signed in</small>
     </div>
-        <div class="header-actions">
-      <button id="installBtn" type="button" class="refresh-btn hidden" onclick="triggerInstall(this)">⬇ Install</button>
-      <button type="button" class="refresh-btn" onclick="loadAppData(this)">🔄 Refresh</button>
-      <button id="logoutBtn" type="button" class="refresh-btn hidden" onclick="logout(this)">Logout</button>
-    </div>
-
     <div class="header-actions">
-      <button type="button" class="refresh-btn" onclick="loadAppData(this)">🔄 Refresh</button>
-      <button id="logoutBtn" type="button" class="refresh-btn hidden" onclick="logout(this)">Logout</button>
+      <button id="installBtn" type="button" class="refresh-btn hidden" onclick="triggerInstall(this)">⬇ Install</button>
+      <button id="refreshBtn" type="button" class="refresh-btn" onclick="loadAppData(this)">🔄 Refresh</button>
+      <button id="logoutBtn" type="button" class="refresh-btn hidden" onclick="logout(this)">🚪 Logout</button>
     </div>
   </header>
 
@@ -131,15 +127,19 @@
       <div id="registerForm">
         <div class="form-group">
           <label>Business Name</label>
-          <input id="regBusiness" placeholder="AL-HAQQ INVENTORY APP">
+          <input id="regBusiness" placeholder="AL-HAQQ INVENTORY APP" required>
         </div>
         <div class="form-group">
           <label>Owner / Admin Name</label>
-          <input id="regOwner" placeholder="Full Name">
+          <input id="regOwner" placeholder="Full Name" required>
         </div>
         <div class="form-group">
-          <label>Phone Number (leading 0 supported)</label>
-          <input id="regPhone" placeholder="08063094940">
+          <label>Phone Number </label>
+          <input id="regPhone" placeholder="08012345678" required>
+        </div>
+        <div class="form-group">
+          <label>Email </label>
+          <input id="regEmail" type="email" placeholder="owner@example.com" required>
         </div>
         <div class="form-group">
           <label>Set 4-digit PIN</label>
@@ -162,8 +162,30 @@
           <input id="loginPin" type="password" placeholder="PIN">
         </div>
         <button type="button" onclick="loginStaff(this)">Sign In</button>
-        <div class="help-note">
-          <strong>Forgot Tenant ID or PIN?</strong> Ask your Admin to check the Master DB <code>tenants</code> / <code>users</code> sheet, or use the <strong>Users</strong> tab once signed in to update your PIN.
+
+        <div class="recovery-box">
+          <h3 style="font-size:0.85rem; margin-bottom:0.5rem; color:var(--primary-dark);">Forgot Tenant ID, Username, or PIN?</h3>
+          <div class="form-group">
+            <label>Registered Email</label>
+            <input id="recEmail" type="email" placeholder="owner@example.com">
+          </div>
+          <button type="button" class="secondary" style="margin-bottom:0.6rem;" onclick="sendRecoveryOtp(this)">Send 6-Digit Recovery Code</button>
+
+          <div id="recStep2" class="hidden">
+            <div class="form-group">
+              <label>6-Digit Code from Email</label>
+              <input id="recCode" placeholder="123456">
+            </div>
+            <button type="button" style="margin-bottom:0.6rem;" onclick="verifyRecoveryOtp(this)">Verify &amp; Find Account</button>
+            <div id="recAccountsList"></div>
+            <div id="recResetPinBox" class="hidden" style="margin-top:0.6rem;">
+              <div class="form-group">
+                <label>New PIN (optional reset)</label>
+                <input id="recNewPin" type="password" placeholder="New 4-digit PIN">
+              </div>
+              <button type="button" style="background:var(--success);" onclick="submitOtpPinReset(this)">Reset PIN</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -370,6 +392,7 @@
           <h2>Add Admin or Sales User</h2>
           <div class="form-group"><label>User Name</label><input id="newUserName" placeholder="Staff Name"></div>
           <div class="form-group"><label>Phone Number (leading 0 supported)</label><input id="newUserPhone" placeholder="080..."></div>
+          <div class="form-group"><label>Email (optional, for recovery)</label><input id="newUserEmail" type="email" placeholder="staff@example.com"></div>
           <div class="form-group"><label>4-digit PIN</label><input id="newUserPin" type="password" placeholder="1234"></div>
           <div class="form-group">
             <label>Role</label>
@@ -430,9 +453,39 @@
     let appData = null;
     let cart = [];
     let currentReceiptObj = null;
+    let deferredInstallPrompt = null;
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("installBtn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("installBtn");
+      if (btn) btn.classList.add("hidden");
+    });
+
+    async function triggerInstall(btn) {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        if (btn) btn.classList.add("hidden");
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(
+        isIos
+          ? "On iPhone/iPad: tap Share (square with arrow) then 'Add to Home Screen'."
+          : "Open the browser menu and tap 'Install app' or 'Add to Home screen'."
+      );
     }
 
     function normalizePhone(val) {
@@ -485,11 +538,12 @@
         const businessName = regBusiness.value.trim() || APP_NAME;
         const ownerName = regOwner.value.trim();
         const phone = regPhone.value.trim();
+        const email = regEmail.value.trim().toLowerCase();
         const pin = (regPin.value || "1234").trim();
         if (!ownerName || normalizePhone(phone).length < 7) {
           return alert("Enter Owner Name and a valid Phone Number.");
         }
-        const data = await api("registerTenant", { businessName, ownerName, phone, pin });
+        const data = await api("registerTenant", { businessName, ownerName, phone, email, pin });
         session = data;
         localStorage.setItem("alhaqq_session", JSON.stringify(session));
         alert("Registered! Workspace ID: " + session.tenantId);
@@ -510,6 +564,56 @@
       }).catch(err => alert("Login failed: " + err.message));
     }
 
+    async function sendRecoveryOtp(btn) {
+      await runWithLock(btn, async () => {
+        const email = recEmail.value.trim().toLowerCase();
+        if (!email || !email.includes("@")) return alert("Enter a valid email address.");
+        const res = await api("requestRecovery", { email });
+        document.getElementById("recStep2").classList.remove("hidden");
+        alert(res.message || "Recovery code sent.");
+      }).catch(err => alert("Recovery error: " + err.message));
+    }
+
+    async function verifyRecoveryOtp(btn) {
+      await runWithLock(btn, async () => {
+        const email = recEmail.value.trim().toLowerCase();
+        const code = recCode.value.trim();
+        if (!email || !code) return alert("Enter email and 6-digit code.");
+        const res = await api("verifyRecovery", { email, code });
+        const list = res.accounts || [];
+        recAccountsList.innerHTML = list.map(a => `
+          <div class="list-item" style="margin-top:0.4rem;">
+            <div>
+              <b>${a.username}</b> (${a.role})<br>
+              <small>ID: <code>${a.tenantId}</code> | Phone: ${a.phone}</small>
+            </div>
+            <button type="button" class="small" onclick="useRecoveredId('${a.tenantId}', '${a.phone}')">Use ID</button>
+          </div>
+        `).join("") || '<div class="loading">No accounts found.</div>';
+        if (list.length) document.getElementById("recResetPinBox").classList.remove("hidden");
+      }).catch(err => alert("Verification failed: " + err.message));
+    }
+
+    function useRecoveredId(tenantId, phone) {
+      loginTenantId.value = tenantId;
+      loginPhone.value = phone;
+      alert("Filled Workspace ID and phone. Enter your PIN or reset it below.");
+    }
+
+    async function submitOtpPinReset(btn) {
+      await runWithLock(btn, async () => {
+        const email = recEmail.value.trim().toLowerCase();
+        const code = recCode.value.trim();
+        const tenantId = loginTenantId.value.trim().toUpperCase();
+        const newPin = recNewPin.value.trim();
+        if (newPin.length < 4) return alert("New PIN must be at least 4 digits.");
+        const res = await api("resetPinWithOtp", { email, code, tenantId, newPin });
+        alert(res.message || "PIN reset complete.");
+        recNewPin.value = "";
+        recCode.value = "";
+      }).catch(err => alert("PIN reset failed: " + err.message));
+    }
+
     function logout(btn) {
       runWithLock(btn, async () => {
         localStorage.removeItem("alhaqq_session");
@@ -528,7 +632,11 @@
       const isAdmin = String(session.user.role).toLowerCase() === "admin";
       document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
       switchTab("pos");
-      await loadAppData();
+      try {
+        await loadAppData();
+      } catch (err) {
+        console.error("Initial load error:", err);
+      }
     }
 
     function switchTab(tabId) {
@@ -552,17 +660,17 @@
         refreshAllViews();
         initDailySummaryTab();
       };
-      if (btn) await runWithLock(btn, exec);
+      if (btn) await runWithLock(btn, exec).catch(err => alert("Refresh failed: " + err.message));
       else await exec();
     }
 
     function refreshAllViews() {
       if (!appData) return;
-      renderCustomerDropdown();
-      renderStockList();
-      renderDailyReport();
-      renderDebtors();
-      renderReceiptLookup();
+      try { renderCustomerDropdown(); } catch (e) { console.error(e); }
+      try { renderStockList(); } catch (e) { console.error(e); }
+      try { renderDailyReport(); } catch (e) { console.error(e); }
+      try { renderDebtors(); } catch (e) { console.error(e); }
+      try { renderReceiptLookup(); } catch (e) { console.error(e); }
     }
 
     function renderCustomerDropdown() {
@@ -997,7 +1105,15 @@
 
     async function createUser(btn) {
       await runWithLock(btn, async () => {
-        const res = await api("addUser", { tenantId: session.tenantId, role: session.user.role, username: newUserName.value.trim(), phone: newUserPhone.value.trim(), pin: (newUserPin.value || "1234").trim(), newRole: newUserRole.value });
+        const res = await api("addUser", {
+          tenantId: session.tenantId,
+          role: session.user.role,
+          username: newUserName.value.trim(),
+          phone: newUserPhone.value.trim(),
+          email: newUserEmail.value.trim().toLowerCase(),
+          pin: (newUserPin.value || "1234").trim(),
+          newRole: newUserRole.value
+        });
         alert(res.message);
       }).catch(err => alert("Add user error: " + err.message));
     }
@@ -1032,38 +1148,6 @@
     function printItemSalesPerformance(btn) { printHtml("ITEM SALES PERFORMANCE", itemSalesPerfContainer.innerHTML, btn); }
 
     bootSession();
-
-    let deferredInstallPrompt = null;
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  const btn = document.getElementById("installBtn");
-  if (btn) btn.classList.remove("hidden");
-});
-
-window.addEventListener("appinstalled", () => {
-  deferredInstallPrompt = null;
-  const btn = document.getElementById("installBtn");
-  if (btn) btn.classList.add("hidden");
-});
-
-async function triggerInstall(btn) {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice.catch(() => {});
-    deferredInstallPrompt = null;
-    btn.classList.add("hidden");
-    return;
-  }
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  alert(
-    isIos
-      ? "On iPhone/iPad: tap Share (square with arrow) then 'Add to Home Screen'."
-      : "Open the browser menu (⋮) and tap 'Install app' or 'Add to Home screen'."
-  );
-}
-
   </script>
 </body>
 </html>
