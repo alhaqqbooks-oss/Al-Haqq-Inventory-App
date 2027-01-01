@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head> 
+<head>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.9/jspdf.plugin.autotable.min.js"></script>
@@ -39,10 +39,7 @@
       background: rgba(255,255,255,0.2); border: 1px solid white; color: white;
       padding: 0.35rem 0.65rem; font-size: 0.75rem; border-radius: 6px; cursor: pointer; width: auto;
     }
-    /* Side Menu Drawer */
-    .drawer-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1200;
-    }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1200; }
     .drawer-backdrop.open { display: block; }
     .side-drawer {
       position: fixed; top: 0; left: -290px; width: 280px; height: 100%;
@@ -58,7 +55,6 @@
     }
     .drawer-item.active, .drawer-item:hover { background: #f0fdfa; color: var(--primary-dark); }
     .drawer-item.upgrade { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-
     .container { padding: 1rem; max-width: 760px; margin: 0 auto; }
     .view { display: none; }
     .view.active { display: block; }
@@ -104,6 +100,7 @@
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; z-index: 1500; }
     .modal-content { background: white; border-radius: 12px; padding: 1.5rem; width: 92%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
     .custom-item-box { background: #f0fdf4; border: 1px dashed #16a34a; padding: 0.85rem; border-radius: 8px; margin-bottom: 1rem; }
+    .transfer-box { background: #eff6ff; border: 1px dashed #0284c7; padding: 0.95rem; border-radius: 8px; margin-top: 0.8rem; }
     .qty-out { color: var(--danger); font-weight: bold; }
     .qty-low { color: var(--warning); font-weight: bold; }
     .qty-normal { color: var(--success); font-weight: bold; }
@@ -134,6 +131,7 @@
     <div class="drawer-nav">
       <button type="button" class="drawer-item active" data-tab="pos" onclick="switchTab('pos')">🛒 POS Sales</button>
       <button type="button" class="drawer-item admin-only" data-tab="stock" onclick="switchTab('stock')">📦 Stock Inventory</button>
+      <button type="button" class="drawer-item admin-only" data-tab="storeTab" onclick="switchTab('storeTab')">🏬 Store &amp; Transfers</button>
       <button type="button" class="drawer-item admin-only" data-tab="reports" onclick="switchTab('reports')">📊 Daily Reports</button>
       <button type="button" class="drawer-item admin-only" data-tab="debtors" onclick="switchTab('debtors')">👥 Debtors</button>
       <button type="button" class="drawer-item admin-only" data-tab="summaryTab" onclick="switchTab('summaryTab')">📈 Summary &amp; Items</button>
@@ -250,7 +248,6 @@
           </div>
           <button id="completeSaleBtn" type="button" onclick="completeSale(this)" style="background:var(--success);">Complete Sale &amp; Generate Receipt</button>
         </div>
-
         <div class="card">
           <h2>Lookup &amp; Re-Print Receipt</h2>
           <div class="form-group">
@@ -268,12 +265,11 @@
             <small id="stockQuotaText" style="color:var(--text-light);font-weight:600;"></small>
           </div>
           <form id="stockForm" onsubmit="handleStockSave(event, this)">
-                        <div class="form-group">
+            <div class="form-group">
               <label>Item Code or Name (Search to Restock)</label>
               <input type="text" id="stockCode" required placeholder="Type any letter of code or name..." oninput="lookupStockCode()" onfocus="lookupStockCode()" autocomplete="off">
               <div id="stockAutocompleteList" class="autocomplete-results"></div>
             </div>
-
             <div class="form-group"><label>Item Name</label><input type="text" id="stockName" required></div>
             <div class="form-row-2col">
               <div class="form-group"><label>Purchase Price (₦)</label><input type="number" id="stockPurchasePrice" placeholder="0"></div>
@@ -293,6 +289,70 @@
           </div>
           <div class="form-group"><input type="text" id="inventorySearch" placeholder="🔍 Search inventory..." oninput="renderStockList()"></div>
           <div id="stockListContainer"><div class="loading">Loading stock...</div></div>
+        </div>
+      </div>
+
+      <!-- SEPARATE STORE & TRANSFERS -->
+      <div id="storeTab" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h2>Add / Restock Store Item</h2>
+            <small id="storeQuotaText" style="color:var(--text-light);font-weight:600;"></small>
+          </div>
+          <form id="storeForm" onsubmit="handleStoreSave(event, this)">
+            <div class="form-group">
+              <label>Item Code or Name (Search Store)</label>
+              <input type="text" id="storeCode" required placeholder="Type any letter of code or name..." oninput="lookupStoreCode()" onfocus="lookupStoreCode()" autocomplete="off">
+              <div id="storeAutocompleteList" class="autocomplete-results"></div>
+            </div>
+            <div class="form-group"><label>Item Name</label><input type="text" id="storeName" required></div>
+            <div class="form-row-2col">
+              <div class="form-group"><label>Purchase Price (₦)</label><input type="number" id="storePurchasePrice" placeholder="0"></div>
+              <div class="form-group"><label>Selling Price (₦)</label><input type="number" id="storePrice" required placeholder="0"></div>
+            </div>
+            <div class="form-group"><label>Quantity to Add to Store</label><input type="number" id="storeQty" min="1" required placeholder="Qty"></div>
+            <button type="submit" id="saveStoreBtn">Save to Store</button>
+          </form>
+
+          <div class="transfer-box">
+            <h3 style="font-size:0.9rem; color:var(--primary-dark); margin-bottom:0.5rem;">🚚 Move Store Item to Stock (Before Selling)</h3>
+            <div class="form-group">
+              <label>Select Store Item</label>
+              <select id="transferStoreSelect"></select>
+            </div>
+            <div class="form-group">
+              <label>Quantity to Move to Stock</label>
+              <input type="number" id="transferStoreQty" min="1" placeholder="Qty">
+            </div>
+            <button type="button" class="secondary" id="moveStoreBtn" onclick="moveStoreToStock(this)">Move to Stock</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Current Store Inventory</h2>
+            <div class="btn-group">
+              <button type="button" class="btn-pdf" onclick="downloadStorePdf()">📄 PDF</button>
+              <button type="button" class="btn-print" onclick="printStoreList()">🖨️ Print</button>
+            </div>
+          </div>
+          <div class="form-group"><input type="text" id="storeSearch" placeholder="🔍 Search store items..." oninput="renderStoreList()"></div>
+          <div id="storeListContainer"><div class="loading">Loading store...</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Store Stock Report by Date</h2>
+            <div class="btn-group">
+              <button type="button" class="btn-pdf" onclick="downloadStoreDateReportPdf()">📄 PDF</button>
+              <button type="button" class="btn-print" onclick="printStoreDateReport()">🖨️ Print</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Select Date</label>
+            <input type="date" id="storeReportDate" onchange="fetchStoreReportByDate()">
+          </div>
+          <div id="storeDateReportContainer"><div class="loading">Select a date to view store stock.</div></div>
         </div>
       </div>
 
@@ -356,7 +416,6 @@
           <div class="form-group"><label>Estimated P/L</label><input type="text" id="calculatedProfitLoss" readonly value="₦0.00"></div>
           <button type="button" id="saveSummaryBtn" onclick="handleSummarySave(this)">Save Daily Summary</button>
         </div>
-
         <div class="card">
           <div class="card-header">
             <h2>Range Summary Report</h2>
@@ -371,7 +430,6 @@
           </div>
           <div id="rangeSummaryContainer"></div>
         </div>
-
         <div class="card">
           <div class="card-header">
             <h2>Item Sales Performance</h2>
@@ -425,9 +483,9 @@
           <ol style="padding-left:1.2rem; font-size:0.9rem; line-height:1.6; margin-top:0.6rem;">
             <li><b>Register &amp; Recover:</b> Register with a valid email so you can recover your Workspace ID, username, or reset your PIN via 6-digit OTP.</li>
             <li><b>Free Plan Limits:</b> Up to <b>20 stock items</b>, <b>1 Admin</b>, and <b>1 User</b>. Upgrade once for <b>₦15,000</b> via Paystack for unlimited access.</li>
-            <li><b>POS Checkout:</b> Search inventory or add custom items, split Cash/Transfer/POS payments, and generate receipts.</li>
+            <li><b>Store &amp; Stock:</b> Keep reserve items in <b>Store</b>, move them to <b>Stock</b> when ready to sell, and check the Store Report by date.</li>
             <li><b>Receipts:</b> Send receipts directly to WhatsApp or print on a <b>58mm / 80mm mini POS thermal printer</b>.</li>
-            <li><b>PDF Reports:</b> Use the red <b>PDF</b> button in Stock, Reports, Debtors, and Summary to download formatted PDFs.</li>
+            <li><b>PDF Reports:</b> Use the red <b>PDF</b> button in Stock, Store, Reports, Debtors, and Summary to download formatted PDFs.</li>
           </ol>
         </div>
         <div class="card">
@@ -435,7 +493,6 @@
           <div id="ratingsSummary" style="font-weight:600; margin:0.4rem 0;">Loading ratings...</div>
           <div id="ratingsList"></div>
         </div>
-        
         <div class="card">
           <h2>⭐ Rate This App</h2>
           <div class="form-group">
@@ -451,7 +508,6 @@
           <div class="form-group"><label>Comment (optional)</label><input id="appRatingComment" placeholder="Share feedback..."></div>
           <button type="button" onclick="submitAppRating(this)">Submit Rating</button>
         </div>
-
         <div class="card">
           <h2>📞 Support &amp; Contact</h2>
           <p style="font-size:0.9rem; margin:0.5rem 0;"><b>Email:</b> alhaqqbooks@gmail.com</p>
@@ -523,12 +579,13 @@
     const FREE_STOCK_LIMIT = 20;
     const FREE_ADMIN_LIMIT = 1;
     const FREE_USER_LIMIT = 1;
-
     let session = JSON.parse(localStorage.getItem("alhaqq_session") || "null");
     let appData = null;
     let cart = [];
     let currentReceiptObj = null;
     let deferredInstallPrompt = null;
+    let lastItemPerfRows = [];
+    let lastStoreDateReportRows = [];
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
@@ -540,26 +597,25 @@
       if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice.catch(() => {}); installBtn.classList.add("hidden"); return; }
       alert("Use your browser menu to Install / Add to Home Screen.");
     }
-
     function toggleDrawer(force) {
       const open = typeof force === "boolean" ? force : !sideDrawer.classList.contains("open");
       sideDrawer.classList.toggle("open", open);
       drawerBackdrop.classList.toggle("open", open);
     }
-
     function normalizePhone(val) {
       let d = String(val || "").replace(/[^0-9]/g, "");
       if (d.startsWith("234") && d.length > 10) d = d.slice(3);
       return d.replace(/^0+/, "");
     }
-
+    function escJs(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
     async function runWithLock(btn, fn) {
       if (btn && btn.dataset.locked === "1") return;
       if (btn) { btn.dataset.locked = "1"; btn.dataset.origText = btn.dataset.origText || btn.textContent; btn.disabled = true; btn.textContent = "processing ....."; }
       try { return await fn(); }
       finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.origText; btn.dataset.locked = "0"; } }
     }
-
     async function api(action, payload = {}) {
       const res = await fetch(API_URL, {
         method: "POST", redirect: "follow",
@@ -571,17 +627,14 @@
       if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
       return json.data;
     }
-
     function isSubscribed() {
       return Boolean(appData?.subscription?.isSubscribed || session?.subscription?.isSubscribed);
     }
-
     function openPaywallModal(reason) {
       paywallReason.textContent = reason + " Free plan: 20 stock items, 1 Admin, 1 User. One-time upgrade: ₦15,000.";
       paywallModal.style.display = "flex";
     }
     function closePaywallModal() { paywallModal.style.display = "none"; }
-
     function payWithPaystack() {
       if (!session) return alert("Sign in first.");
       const email = session.user.email || "alhaqqbooks@gmail.com";
@@ -607,12 +660,10 @@
       });
       handler.openIframe();
     }
-
     function toggleAuthMode(mode) {
       registerForm.classList.toggle("hidden", mode !== "register");
       loginForm.classList.toggle("hidden", mode !== "login");
     }
-
     async function registerBusiness(btn) {
       await runWithLock(btn, async () => {
         const email = regEmail.value.trim().toLowerCase();
@@ -630,7 +681,6 @@
         await bootSession();
       }).catch(err => alert("Registration failed: " + err.message));
     }
-
     async function loginStaff(btn) {
       await runWithLock(btn, async () => {
         const data = await api("loginUser", {
@@ -643,7 +693,6 @@
         await bootSession();
       }).catch(err => alert("Login failed: " + err.message));
     }
-
     async function sendRecoveryOtp(btn) {
       await runWithLock(btn, async () => {
         const res = await api("requestRecovery", { email: recEmail.value.trim().toLowerCase() });
@@ -651,7 +700,6 @@
         alert(res.message);
       }).catch(err => alert(err.message));
     }
-
     async function verifyRecoveryOtp(btn) {
       await runWithLock(btn, async () => {
         const res = await api("verifyRecovery", { email: recEmail.value.trim().toLowerCase(), code: recCode.value.trim() });
@@ -663,9 +711,7 @@
         if (list.length) recResetPinBox.classList.remove("hidden");
       }).catch(err => alert(err.message));
     }
-
     function useRecoveredId(tid, phone) { loginTenantId.value = tid; loginPhone.value = phone; }
-
     async function submitOtpPinReset(btn) {
       await runWithLock(btn, async () => {
         const res = await api("resetPinWithOtp", {
@@ -677,9 +723,7 @@
         alert(res.message); recNewPin.value = ""; recCode.value = "";
       }).catch(err => alert(err.message));
     }
-
     function logout() { localStorage.removeItem("alhaqq_session"); session = null; location.reload(); }
-
     async function bootSession() {
       if (!session) return;
       authScreen.classList.add("hidden"); appScreen.classList.remove("hidden");
@@ -691,15 +735,15 @@
       switchTab("pos");
       await loadAppData().catch(console.error);
     }
-
     function switchTab(tabId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".drawer-item[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.getElementById(tabId)?.classList.add("active");
       toggleDrawer(false);
       if (tabId === "summaryTab") initDailySummaryTab();
+      if (tabId === "storeTab") initStoreTab();
+      if (tabId === "guideTab") loadAppRatings();
     }
-
     async function loadAppData(btn) {
       if (!session) return;
       const exec = async () => {
@@ -711,29 +755,27 @@
       if (btn) await runWithLock(btn, exec).catch(err => alert(err.message));
       else await exec();
     }
-
     function updatePlanUI() {
       const pro = isSubscribed();
       planBadge.textContent = pro ? "FULL ACCESS" : "FREE";
       planBadge.className = "badge " + (pro ? "badge-pro" : "badge-free");
       drawerUpgradeBtn.classList.toggle("hidden", pro);
       drawerSubMeta.textContent = pro ? "Full Access Unlocked (One-Time Paid)" : "Free Plan (20 Stock / 1 Admin / 1 User)";
-      const c = appData?.counts || { stock: 0, admins: 0, users: 0 };
+      const c = appData?.counts || { stock: 0, store: 0, admins: 0, users: 0 };
       stockQuotaText.textContent = pro ? `Stock: ${c.stock} (Unlimited)` : `Stock: ${c.stock}/${FREE_STOCK_LIMIT}`;
+      storeQuotaText.textContent = `Store Items: ${c.store || 0}`;
       userQuotaText.textContent = pro ? `Admins: ${c.admins}, Users: ${c.users}` : `Admins: ${c.admins}/${FREE_ADMIN_LIMIT}, Users: ${c.users}/${FREE_USER_LIMIT}`;
     }
-
     function refreshAllViews() {
       if (!appData) return;
-      renderCustomerDropdown(); renderStockList(); renderDailyReport(); renderDebtors(); renderReceiptLookup();
+      renderCustomerDropdown(); renderStockList(); renderStoreList(); renderTransferSelect();
+      renderDailyReport(); renderDebtors(); renderReceiptLookup();
     }
-
     function renderCustomerDropdown() {
       customerDatalist.innerHTML = '<option value="Walk-in Customer"></option>' + (appData.customers || []).map(c =>
         `<option value="${c.customername} - ${c.phone}">${c.customername} | Debt: ₦${Number(c.balance || 0).toLocaleString()}</option>`
       ).join("");
     }
-
     function fillCustomerDebt() {
       const val = posCustomerSelect.value.trim().toLowerCase();
       if (!val || val === "walk-in customer") { posCustName.value = "Walk-in Customer"; posCustPhone.value = ""; prevDebtInput.value = 0; customerDebtNotice.textContent = ""; return calculateBalance(); }
@@ -746,18 +788,16 @@
         calculateBalance();
       }
     }
-
     function handlePOSSearch() {
       const q = posSearchInput.value.toLowerCase().trim();
       if (!q || !appData?.inventory) { autocompleteList.style.display = "none"; return; }
       const matches = appData.inventory.filter(i => String(i.itemname).toLowerCase().includes(q) || String(i.code).toLowerCase().includes(q));
       autocompleteList.innerHTML = matches.length ? matches.map(i =>
-        `<div class="autocomplete-item" onclick="selectPOSItem('${i.code}','${String(i.itemname).replace(/'/g,"\\'")}',${i.sellingprice})"><b>${i.itemname}</b> (${i.quantity} left) - ₦${i.sellingprice}</div>`
+        `<div class="autocomplete-item" onclick="selectPOSItem('${escJs(i.code)}','${escJs(i.itemname)}',${i.sellingprice})"><b>${i.itemname}</b> (${i.quantity} left) - ₦${i.sellingprice}</div>`
       ).join("") : '<div class="autocomplete-item">No matching items</div>';
       autocompleteList.style.display = "block";
     }
     function selectPOSItem(code, name, price) { selectedItemCode.value = code; posSearchInput.value = `${name} - ₦${price}`; autocompleteList.style.display = "none"; }
-
     async function addToCart(btn) {
       await runWithLock(btn, async () => {
         const item = appData.inventory.find(i => String(i.code) === String(selectedItemCode.value));
@@ -770,7 +810,6 @@
         selectedItemCode.value = ""; posSearchInput.value = ""; posItemQty.value = 1; renderCart();
       });
     }
-
     async function addCustomToCart(btn) {
       await runWithLock(btn, async () => {
         const name = customItemName.value.trim(), price = Number(customItemPrice.value), qty = Number(customItemQty.value);
@@ -779,7 +818,6 @@
         customItemName.value = ""; customItemPrice.value = ""; customItemQty.value = 1; renderCart();
       });
     }
-
     function removeFromCart(i) { cart.splice(i, 1); renderCart(); }
     function renderCart() {
       if (!cart.length) { cartBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Cart is empty</td></tr>'; cartTotal.value = 0; return calculateBalance(); }
@@ -787,14 +825,12 @@
       cartBody.innerHTML = cart.map((c, i) => { t += c.total; return `<tr><td>${c.name}</td><td>${c.qty}</td><td>₦${c.price}</td><td>₦${c.total}</td><td><button type="button" class="remove-item-btn" onclick="removeFromCart(${i})">❌</button></td></tr>`; }).join("");
       cartTotal.value = t; calculateBalance();
     }
-
     function calculateBalance() {
       const grand = (Number(cartTotal.value) || 0) + (Number(prevDebtInput.value) || 0);
       grandTotalInput.value = grand;
       const paid = (Number(cashPayInput.value) || 0) + (Number(transferPayInput.value) || 0) + (Number(cardPayInput.value) || 0);
       cartPaid.value = paid; cartBalance.value = Math.max(0, grand - paid);
     }
-
     async function completeSale(btn) {
       await runWithLock(btn, async () => {
         const name = posCustName.value.trim();
@@ -812,10 +848,11 @@
       }).catch(err => alert("Checkout error: " + err.message));
     }
 
+    /* STOCK */
     async function handleStockSave(e, form) {
       e.preventDefault();
       const code = stockCode.value.trim();
-      const exists = (appData?.inventory || []).some(i => String(i.code).trim() === code);
+      const exists = (appData?.inventory || []).some(i => String(i.code).trim().toLowerCase() === code.toLowerCase());
       if (!exists && !isSubscribed() && (appData?.inventory || []).length >= FREE_STOCK_LIMIT) {
         return openPaywallModal("You have reached the free limit of 20 stock items.");
       }
@@ -831,15 +868,14 @@
         else alert("Stock error: " + err.message);
       });
     }
-
-        function lookupStockCode() {
+    function lookupStockCode() {
       const q = stockCode.value.trim().toLowerCase();
       if (!q || !appData?.inventory) { stockAutocompleteList.style.display = "none"; return; }
       const matches = appData.inventory.filter(i =>
         String(i.code).toLowerCase().includes(q) || String(i.itemname).toLowerCase().includes(q)
       );
       stockAutocompleteList.innerHTML = matches.length ? matches.slice(0, 20).map(i =>
-        `<div class="autocomplete-item" onclick="selectStockForRestock('${String(i.code).replace(/'/g,"\\'")}','${String(i.itemname).replace(/'/g,"\\'")}',${i.purchaseprice||0},${i.sellingprice||0})"><b>${i.itemname}</b> <small>(Code: ${i.code} • Qty: ${i.quantity})</small></div>`
+        `<div class="autocomplete-item" onclick="selectStockForRestock('${escJs(i.code)}','${escJs(i.itemname)}',${i.purchaseprice||0},${i.sellingprice||0})"><b>${i.itemname}</b> <small>(Code: ${i.code} • Qty: ${i.quantity})</small></div>`
       ).join("") : '<div class="autocomplete-item">No matching item (will create new code on save)</div>';
       stockAutocompleteList.style.display = "block";
     }
@@ -848,9 +884,112 @@
       stockPurchasePrice.value = pPrice || ""; stockPrice.value = sPrice || "";
       stockAutocompleteList.style.display = "none";
     }
+
+    /* SEPARATE STORE */
+    function initStoreTab() {
+      if (!storeReportDate.value) storeReportDate.value = new Date().toISOString().split("T")[0];
+      renderStoreList();
+      renderTransferSelect();
+      fetchStoreReportByDate();
+    }
+    function lookupStoreCode() {
+      const q = storeCode.value.trim().toLowerCase();
+      const pool = [...(appData?.store || []), ...(appData?.inventory || [])];
+      if (!q || !pool.length) { storeAutocompleteList.style.display = "none"; return; }
+      const seen = new Set();
+      const matches = pool.filter(i => {
+        const key = String(i.code).toLowerCase();
+        if (seen.has(key)) return false;
+        const ok = key.includes(q) || String(i.itemname).toLowerCase().includes(q);
+        if (ok) seen.add(key);
+        return ok;
+      });
+      storeAutocompleteList.innerHTML = matches.length ? matches.slice(0, 20).map(i =>
+        `<div class="autocomplete-item" onclick="selectStoreItem('${escJs(i.code)}','${escJs(i.itemname)}',${i.purchaseprice||0},${i.sellingprice||0})"><b>${i.itemname}</b> <small>(Code: ${i.code} • Qty: ${i.quantity})</small></div>`
+      ).join("") : '<div class="autocomplete-item">No matching item (will create new store item)</div>';
+      storeAutocompleteList.style.display = "block";
+    }
+    function selectStoreItem(code, name, pPrice, sPrice) {
+      storeCode.value = code; storeName.value = name;
+      storePurchasePrice.value = pPrice || ""; storePrice.value = sPrice || "";
+      storeAutocompleteList.style.display = "none";
+    }
+    async function handleStoreSave(e, form) {
+      e.preventDefault();
+      await runWithLock(saveStoreBtn, async () => {
+        const msg = await api("saveStoreItem", {
+          tenantId: session.tenantId, role: session.user.role, recordedBy: session.user.username,
+          code: storeCode.value.trim(), name: storeName.value.trim(),
+          purchasePrice: Number(storePurchasePrice.value) || 0,
+          sellingPrice: Number(storePrice.value) || 0,
+          quantity: Number(storeQty.value) || 0
+        });
+        alert(typeof msg === "string" ? msg : "Saved to store.");
+        form.reset();
+        await loadAppData();
+        fetchStoreReportByDate();
+      }).catch(err => alert("Store error: " + err.message));
+    }
+    function renderTransferSelect() {
+      const items = (appData?.store || []).filter(i => Number(i.quantity) > 0);
+      transferStoreSelect.innerHTML = items.length
+        ? items.map(i => `<option value="${i.code}">${i.itemname} (${i.code}) — ${i.quantity} in store</option>`).join("")
+        : '<option value="">No items available in store</option>';
+    }
+    async function moveStoreToStock(btn) {
+      await runWithLock(btn, async () => {
+        const code = transferStoreSelect.value;
+        const qty = Number(transferStoreQty.value) || 0;
+        if (!code || qty <= 0) return alert("Select a store item and valid quantity.");
+        const msg = await api("moveStoreToStock", {
+          tenantId: session.tenantId, role: session.user.role,
+          recordedBy: session.user.username, code, quantity: qty
+        });
+        alert(typeof msg === "string" ? msg : "Moved to stock.");
+        transferStoreQty.value = "";
+        await loadAppData();
+        fetchStoreReportByDate();
+      }).catch(err => {
+        if (String(err.message).includes("PAYWALL_LIMIT")) openPaywallModal(err.message);
+        else alert("Transfer error: " + err.message);
+      });
+    }
+    function renderStoreList() {
+      const q = (storeSearch.value || "").toLowerCase().trim();
+      const rows = (appData?.store || []).filter(i => String(i.itemname).toLowerCase().includes(q) || String(i.code).toLowerCase().includes(q));
+      storeListContainer.innerHTML = rows.map(i => {
+        const cls = i.quantity <= 0 ? "qty-out" : (i.quantity <= 2 ? "qty-low" : "qty-normal");
+        return `<div class="list-item"><div><b>${i.itemname}</b><br><small>Code: ${i.code} | Buy: ₦${i.purchaseprice} | Sell: ₦${i.sellingprice}</small></div><div style="text-align:right;"><b class="${cls}">Qty: ${i.quantity}</b></div></div>`;
+      }).join("") || '<div class="loading">No items in store.</div>';
+    }
+    async function fetchStoreReportByDate() {
+      if (!session || !storeReportDate.value) return;
+      try {
+        lastStoreDateReportRows = await api("storeReportByDate", {
+          tenantId: session.tenantId, role: session.user.role, date: storeReportDate.value
+        });
+        storeDateReportContainer.innerHTML = lastStoreDateReportRows.length
+          ? `<table class="cart-table"><thead><tr><th>Code</th><th>Item</th><th>Qty on Date</th><th>Sell (₦)</th><th>Cost (₦)</th></tr></thead><tbody>${lastStoreDateReportRows.map(r => `<tr><td>${r.code}</td><td>${r.itemname}</td><td>${r.quantity}</td><td>₦${Number(r.sellingprice).toLocaleString()}</td><td>₦${Number(r.totalcostvalue).toLocaleString()}</td></tr>`).join("")}</tbody></table>`
+          : '<div class="loading">No store items recorded for this date.</div>';
+      } catch (e) {
+        storeDateReportContainer.innerHTML = `<div class="loading">${e.message}</div>`;
+      }
+    }
+    function downloadStorePdf() {
+      exportTablePdf("store_inventory.pdf", "Store Inventory Report", ["Code", "Item", "Buy (NGN)", "Sell (NGN)", "Qty"], (appData?.store || []).map(i => [i.code, i.itemname, i.purchaseprice, i.sellingprice, i.quantity]));
+    }
+    function downloadStoreDateReportPdf() {
+      const d = storeReportDate.value || new Date().toISOString().split("T")[0];
+      exportTablePdf(`store_report_${d}.pdf`, `Store Stock Report (${d})`, ["Code", "Item", "Qty Available", "Sell (NGN)", "Cost Value (NGN)"], lastStoreDateReportRows.map(r => [r.code, r.itemname, r.quantity, r.sellingprice, r.totalcostvalue]));
+    }
+    function printStoreList() { printHtml("STORE INVENTORY", storeListContainer.innerHTML); }
+    function printStoreDateReport() { printHtml(`STORE REPORT (${storeReportDate.value || ""})`, storeDateReportContainer.innerHTML); }
+
     document.addEventListener("click", e => {
       if (!e.target.closest("#stockCode") && !e.target.closest("#stockAutocompleteList")) stockAutocompleteList.style.display = "none";
+      if (!e.target.closest("#storeCode") && !e.target.closest("#storeAutocompleteList")) storeAutocompleteList.style.display = "none";
       if (!e.target.closest("#receiptSearchInput") && !e.target.closest("#receiptAutocompleteList")) receiptAutocompleteList.style.display = "none";
+      if (!e.target.closest("#posSearchInput") && !e.target.closest("#autocompleteList")) autocompleteList.style.display = "none";
     });
 
     function getAllReceipts() {
@@ -873,7 +1012,6 @@
       }));
       return [...salesReceipts, ...debtReceipts];
     }
-
     function renderReceiptLookup() {
       const q = (receiptSearchInput.value || "").toLowerCase().trim();
       if (!q) { receiptAutocompleteList.style.display = "none"; return; }
@@ -883,11 +1021,10 @@
         String(rec.phone).includes(q)
       );
       receiptAutocompleteList.innerHTML = matches.slice().reverse().slice(0, 20).map(({ kind, rec }) =>
-        `<div class="autocomplete-item" onclick="openReceiptById('${rec.invoiceId}')"><b>${rec.invoiceId}</b> [${kind === "debt" ? "DEBT PAY" : "SALE"}] - ${rec.customerName} (₦${rec.amountPaid.toLocaleString()})</div>`
+        `<div class="autocomplete-item" onclick="openReceiptById('${escJs(rec.invoiceId)}')"><b>${rec.invoiceId}</b> [${kind === "debt" ? "DEBT PAY" : "SALE"}] - ${rec.customerName} (₦${rec.amountPaid.toLocaleString()})</div>`
       ).join("");
       receiptAutocompleteList.style.display = matches.length ? "block" : "none";
     }
-
     function openReceiptById(invId) {
       receiptAutocompleteList.style.display = "none";
       const found = getAllReceipts().find(({ rec }) => rec.invoiceId === invId);
@@ -903,7 +1040,6 @@
           : '<div class="loading">No item sales.</div>';
       } catch (e) { itemSalesPerfContainer.innerHTML = `<div class="loading">${e.message}</div>`; }
     }
-
     function downloadItemSalesPdf() {
       exportTablePdf(
         "item_sales.pdf",
@@ -923,6 +1059,7 @@
         });
         appRatingComment.value = "";
         alert(res.message);
+        await loadAppRatings();
       }).catch(err => alert(err.message));
     }
     async function loadAppRatings() {
@@ -931,14 +1068,13 @@
         ratingsSummary.textContent = res.count
           ? `⭐ ${res.average} / 5 (${res.count} rating${res.count > 1 ? "s" : ""})`
           : "No ratings yet.";
-        ratingsList.innerHTML = res.items.map(r =>
+        ratingsList.innerHTML = (res.items || []).map(r =>
           `<div class="list-item"><div><b>${"⭐".repeat(r.stars)}</b> — ${r.username}<br><small>${r.comment || "No comment"}</small></div><small>${r.date}</small></div>`
         ).join("");
       } catch (e) {
         ratingsSummary.textContent = "Could not load ratings.";
       }
     }
-
 
     function renderStockList() {
       const q = (inventorySearch.value || "").toLowerCase().trim();
@@ -948,7 +1084,6 @@
         return `<div class="list-item"><div><b>${i.itemname}</b><br><small>Code: ${i.code} | Sell: ₦${i.sellingprice}</small></div><div style="text-align:right;"><b class="${cls}">Qty: ${i.quantity}</b></div></div>`;
       }).join("") || '<div class="loading">No stock items.</div>';
     }
-
     function parseReceipt(s) {
       return {
         invoiceId: s.invoiceId || s.invoiceid || "N/A",
@@ -964,17 +1099,11 @@
         items: Array.isArray(s.items) ? s.items : []
       };
     }
-
-    
-
-    
-
     function applyThermalPaperSize() {
       const size = thermalPaperSize.value;
       receiptRenderContainer.classList.toggle("paper-80mm", size === "80");
       if (currentReceiptObj) renderReceiptImage();
     }
-
     function renderReceiptImage() {
       receiptImageContainer.innerHTML = '<div class="loading">Rendering receipt...</div>';
       setTimeout(() => {
@@ -983,7 +1112,6 @@
         });
       }, 150);
     }
-
     function processAndShowReceiptModal(raw) {
       const r = parseReceipt(raw);
       currentReceiptObj = r;
@@ -1002,14 +1130,12 @@
       applyThermalPaperSize();
       receiptModal.style.display = "flex";
     }
-
     function printThermalReceipt() {
       const size = thermalPaperSize.value;
       printableArea.className = size === "80" ? "thermal-80" : "thermal-58";
       printableArea.innerHTML = receiptRenderContainer.innerHTML;
       window.print();
     }
-
     async function downloadAndSendWhatsAppReceipt(elId, sale, btn) {
       await runWithLock(btn, async () => {
         const r = sale || currentReceiptObj;
@@ -1026,7 +1152,6 @@
       });
     }
     function closeReceiptModal() { receiptModal.style.display = "none"; }
-
     function renderDailyReport() {
       if (!appData) return;
       repTotalDebt.textContent = "₦" + Number(appData.stats?.totalDebt || 0).toLocaleString();
@@ -1041,20 +1166,17 @@
       salesListContainer.innerHTML = rows.length ? `<table class="cart-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Action</th></tr></thead><tbody>${rows.map(s => {
         const p = parseReceipt(s);
         const voided = String(p.summary).startsWith("[VOIDED]");
-        return `<tr><td>${p.invoiceId}${voided ? ' <small style="color:var(--danger);">(VOID)</small>' : ''}</td><td>${p.customerName}</td><td>₦${p.saleTotal.toLocaleString()}</td><td><button type="button" class="small" onclick="openReceiptById('${p.invoiceId}')">Receipt</button> ${!voided ? `<button type="button" class="small danger" onclick="voidSaleById('${p.invoiceId}',this)">Void</button>` : ''}</td></tr>`;
+        return `<tr><td>${p.invoiceId}${voided ? ' <small style="color:var(--danger);">(VOID)</small>' : ''}</td><td>${p.customerName}</td><td>₦${p.saleTotal.toLocaleString()}</td><td><button type="button" class="small" onclick="openReceiptById('${escJs(p.invoiceId)}')">Receipt</button> ${!voided ? `<button type="button" class="small danger" onclick="voidSaleById('${escJs(p.invoiceId)}',this)">Void</button>` : ''}</td></tr>`;
       }).join("")}</tbody></table>` : '<div class="loading">No sales on this date.</div>';
     }
-
     async function voidSaleById(invoiceId, btn) {
       if (!confirm(`Void ${invoiceId}?`)) return;
       await runWithLock(btn, async () => { await api("voidSale", { tenantId: session.tenantId, role: session.user.role, invoiceId }); await loadAppData(); }).catch(err => alert(err.message));
     }
-
     function renderDebtors() {
       const debtors = (appData?.customers || []).filter(c => Number(c.balance || 0) > 0);
-      debtorsListContainer.innerHTML = debtors.map(d => `<div class="list-item"><div><b>${d.customername}</b><br><small>${d.phone}</small></div><div><b style="color:var(--danger);">₦${Number(d.balance).toLocaleString()}</b> <button type="button" class="small" onclick="openPayDebtModal('${d.phone}','${d.customername}',${d.balance})">Pay</button></div></div>`).join("") || '<div class="loading">No debtors.</div>';
+      debtorsListContainer.innerHTML = debtors.map(d => `<div class="list-item"><div><b>${d.customername}</b><br><small>${d.phone}</small></div><div><b style="color:var(--danger);">₦${Number(d.balance).toLocaleString()}</b> <button type="button" class="small" onclick="openPayDebtModal('${escJs(d.phone)}','${escJs(d.customername)}',${d.balance})">Pay</button></div></div>`).join("") || '<div class="loading">No debtors.</div>';
     }
-
     function openPayDebtModal(phone, name, debt) { modalCustPhone.value = phone; modalCustName.textContent = name; modalCustDebt.textContent = "Debt: ₦" + Number(debt).toLocaleString(); debtPayAmount.value = debt; payDebtModal.style.display = "flex"; }
     function closeDebtModal() { payDebtModal.style.display = "none"; }
     async function submitDebtPayment(btn) {
@@ -1063,7 +1185,6 @@
         closeDebtModal(); await loadAppData();
       }).catch(err => alert(err.message));
     }
-
     function initDailySummaryTab() {
       if (!summaryDate.value) summaryDate.value = new Date().toISOString().split("T")[0];
       loadSummaryForDate(summaryDate.value);
@@ -1102,8 +1223,6 @@
       const rows = (appData?.dailySummaries || []).filter(r => { const d = String(r.date).slice(0, 10); return (!rangeStartDate.value || d >= rangeStartDate.value) && (!rangeEndDate.value || d <= rangeEndDate.value); });
       rangeSummaryContainer.innerHTML = rows.length ? `<table class="cart-table"><thead><tr><th>Date</th><th>Open</th><th>Close</th><th>P/L</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.date}</td><td>₦${Number(r.totalOpenValue).toLocaleString()}</td><td>₦${Number(r.totalCloseValue).toLocaleString()}</td><td>₦${Number(r.profitLoss).toLocaleString()}</td></tr>`).join("")}</tbody></table>` : '<div class="loading">No records.</div>';
     }
-    let lastItemPerfRows = [];
-    
     async function createUser(btn) {
       const role = newUserRole.value;
       const c = appData?.counts || { admins: 0, users: 0 };
@@ -1116,15 +1235,12 @@
         alert(res.message); await loadAppData();
       }).catch(err => { if (String(err.message).includes("PAYWALL_LIMIT")) openPaywallModal(err.message); else alert(err.message); });
     }
-
     async function changeMyPin(btn) {
       await runWithLock(btn, async () => {
         const res = await api("changePin", { tenantId: session.tenantId, phone: session.user.phone, oldPin: oldPinInput.value.trim(), newPin: newPinInput.value.trim() });
         oldPinInput.value = ""; newPinInput.value = ""; alert(res.message);
       }).catch(err => alert(err.message));
     }
-
-    /* PDF EXPORTS (jsPDF + AutoTable) */
     function exportTablePdf(filename, title, headers, body) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
@@ -1149,15 +1265,12 @@
     function downloadRangeSummaryPdf() {
       exportTablePdf("range_summary.pdf", "Range Summary Report", ["Date", "Open", "Close", "P/L"], (appData?.dailySummaries || []).map(r => [r.date, r.totalOpenValue, r.totalCloseValue, r.profitLoss]));
     }
-    
-
     function printHtml(title, bodyHtml) { printableArea.className = ""; printableArea.innerHTML = `<h2>${title}</h2>${bodyHtml}`; window.print(); }
     function printStockList() { printHtml("STOCK REPORT", stockListContainer.innerHTML); }
     function printDebtorsList() { printHtml("DEBTORS REPORT", debtorsListContainer.innerHTML); }
     function printDailySummary() { printHtml("DAILY SALES", salesListContainer.innerHTML); }
     function printRangeSummaryReport() { printHtml("RANGE SUMMARY", rangeSummaryContainer.innerHTML); }
     function printItemSalesPerformance() { printHtml("ITEM SALES", itemSalesPerfContainer.innerHTML); }
-
     bootSession();
   </script>
 </body>
